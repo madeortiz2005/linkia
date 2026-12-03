@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="img/isotipo.png"><title>Iniciar sesión – LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
+<body><div class="auth">
+<div class="side"><a class="logo" href="index.html" style="font-size:2rem">Linkia</a><h2 style="margin-top:30px">Bienvenido de vuelta</h2><p style="color:#d6d7ea">Gestiona tu página, tu catálogo y tus estadísticas.</p></div>
+<div class="main"><form id="f" novalidate>
+  <h1>Iniciar sesión</h1>
+  <div class="hint">Cuenta demo: <b>dulce@linkia.test</b> / <b>Linkia123!</b><br><a href="#" id="demo">Rellenar datos demo</a></div>
+  <label>Correo electrónico</label><input id="e" type="email" autocomplete="email">
+  <label>Contraseña</label><div class="field"><input id="p" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye>👁</button></div>
+  <p style="text-align:right;margin:8px 0"><a href="recuperar.html">¿Olvidaste tu contraseña?</a></p>
+  <div class="err" id="err"></div>
+  <button class="btn block">Iniciar sesión</button>
+  <p style="text-align:center">¿No tienes cuenta? <a href="registro.html">Regístrate</a></p>
+</form></div></div>
+<script src="js/store.js"></script><script src="js/ui.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+if (L.cur()) location.href = 'inicio.html';
+$('demo').onclick = e => { e.preventDefault(); $('e').value = 'dulce@linkia.test'; $('p').value = 'Linkia123!'; };
+$('f').onsubmit = e => {
+  e.preventDefault();
+  if (!$('e').value || !$('p').value) return $('err').textContent = 'Completa correo y contraseña.';
+  const r = L.login($('e').value, $('p').value);
+  if (r.err) return $('err').textContent = r.err;
+  location.href = r.user.onboarded ? 'inicio.html' : 'onboarding.html';
+};
+</script></body></html>

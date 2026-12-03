@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="img/isotipo.png"><title>Configuración – LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
+<body><main>
+<div class="page-h"><div><h1>Configuración</h1></div></div>
+<div class="tabs" id="tabs"><button class="on" data-t="perfil">Perfil</button><button data-t="pref">Preferencias</button><button data-t="soporte">Soporte</button></div>
+
+<div class="tabp on" id="t-perfil"><div class="grid g2">
+  <div class="card"><h3>Datos personales</h3>
+    <div class="row" style="margin-bottom:8px"><div id="avh"></div><div><input type="file" id="avf" accept="image/*"></div></div>
+    <label>Nombres</label><input id="n"><label>Apellidos</label><input id="a"><label>Correo</label><input id="e" type="email">
+    <div class="err" id="pe"></div><button class="btn" id="sp" style="margin-top:12px">Guardar cambios</button></div>
+  <div class="card"><h3>Cambiar contraseña</h3>
+    <label>Contraseña actual</label><div class="field"><input id="c0" type="password"><button type="button" class="eye" data-eye>👁</button></div>
+    <label>Nueva contraseña</label><div class="field"><input id="c1" type="password"><button type="button" class="eye" data-eye>👁</button></div>
+    <div class="meter"><i></i></div><ul class="rules" id="rules"></ul>
+    <label>Confirmar nueva contraseña</label><div class="field"><input id="c2" type="password"><button type="button" class="eye" data-eye>👁</button></div>
+    <div class="err" id="ce"></div><button class="btn" id="sc" style="margin-top:12px">Actualizar contraseña</button></div></div></div>
+
+<div class="tabp" id="t-pref"><div class="grid g2">
+  <div class="card"><h3>Apariencia</h3><div class="opts" id="th"><div class="opt" data-v="claro">☀️ Modo Claro</div><div class="opt" data-v="oscuro">🌙 Modo Oscuro</div></div></div>
+  <div class="card"><h3>Notificaciones</h3>
+    <div class="row" style="margin:10px 0"><span style="flex:1">Resumen semanal por correo</span><label class="sw"><input type="checkbox" data-n="resumen"><span></span></label></div>
+    <div class="row" style="margin:10px 0"><span style="flex:1">Aviso de nuevos pedidos por WhatsApp</span><label class="sw"><input type="checkbox" data-n="pedidos"><span></span></label></div>
+    <div class="row" style="margin:10px 0"><span style="flex:1">Novedades de LINKIA</span><label class="sw"><input type="checkbox" data-n="novedades"><span></span></label></div></div>
+  <div class="card"><h3>Datos de demostración</h3><p class="muted">Restablece la base local a los datos de ejemplo (Dulce Encanto).</p><button class="btn ghost danger" style="color:#d64550" id="rs">Restablecer datos demo</button></div></div></div>
+
+<div class="tabp" id="t-soporte"><div class="grid g2">
+  <div class="card faq"><h3>Preguntas frecuentes</h3>
+    <details><summary>¿Cómo publico mis cambios?</summary><p class="muted">En "Mi Link en Bio" pulsa <b>Publicar cambios</b>. Mientras tanto verás una vista previa.</p></details>
+    <details><summary>¿Cómo recibo pedidos?</summary><p class="muted">Cada producto tiene el botón "Pedir producto", que abre WhatsApp con un mensaje listo hacia tu número.</p></details>
+    <details><summary>¿Cómo uso mi código QR?</summary><p class="muted">Descárgalo en "Código QR" e imprímelo en tarjetas, empaques o tu local.</p></details>
+    <details><summary>Olvidé mi contraseña</summary><p class="muted">Cierra sesión y usa "¿Olvidaste tu contraseña?" en el inicio de sesión.</p></details></div>
+  <div class="card"><h3>Guías y contacto</h3><p>📘 Guía de primeros pasos<br>📸 Cómo fotografiar tus productos<br>💬 Vender por WhatsApp</p>
+    <a class="btn" href="mailto:soporte@linkia.ec?subject=Soporte LINKIA">Escribir a soporte</a></div></div></div>
+
+<div class="card" style="margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1"><b>Cerrar sesión</b><div class="muted">Saldrás de tu cuenta en este dispositivo.</div></div><button class="btn danger" id="lo2">Cerrar sesión</button></div>
+<script src="js/store.js"></script><script src="js/ui.js"></script>
+<script>
+let u = L.layout('configuracion'); const $ = id => document.getElementById(id);
+$('tabs').onclick = e => { const t = e.target.dataset.t; if (!t) return; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll('.tabp').forEach(p => p.classList.toggle('on', p.id === 't-' + t)); };
+const av = () => $('avh').innerHTML = `<div class="av" style="width:64px;height:64px;font-size:1.4rem;${u.avatar ? `background-image:url(${u.avatar})` : ''}">${u.avatar ? '' : L.initials(u)}</div>`;
+av(); $('n').value = u.nombres; $('a').value = u.apellidos; $('e').value = u.email;
+$('avf').onchange = e => e.target.files[0] && L.readImg(e.target.files[0], 200, d => { L.updateUser(u.id, { avatar: d }); u = L.cur(); location.reload(); });
+$('sp').onclick = () => { const em = $('e').value.trim().toLowerCase();
+  if (!$('n').value.trim() || !/^\S+@\S+\.\S+$/.test(em)) return $('pe').textContent = 'Revisa nombre y correo.';
+  if (L.db().users.some(x => x.email === em && x.id !== u.id)) return $('pe').textContent = 'Ese correo ya está en uso.';
+  L.updateUser(u.id, { nombres: $('n').value.trim(), apellidos: $('a').value.trim(), email: em }); L.toast('Perfil actualizado ✔'); setTimeout(() => location.reload(), 600); };
+L.bindPassword($('c1'), document.querySelector('.meter'), $('rules'));
+$('sc').onclick = () => { const e = m => $('ce').textContent = m;
+  if (!L.checkPass(u, $('c0').value)) return e('La contraseña actual es incorrecta.');
+  if (L.pw($('c1').value).score < 4) return e('La nueva contraseña no cumple los requisitos.');
+  if ($('c1').value !== $('c2').value) return e('Las contraseñas no coinciden.');
+  L.setPass(u.id, $('c1').value); e(''); ['c0', 'c1', 'c2'].forEach(i => $(i).value = ''); L.toast('Contraseña actualizada ✔'); };
+const paintTheme = () => document.querySelectorAll('#th .opt').forEach(o => o.classList.toggle('on', o.dataset.v === u.theme));
+paintTheme(); $('th').onclick = e => { const v = e.target.dataset.v; if (!v) return; L.updateUser(u.id, { theme: v }); u = L.cur(); L.applyTheme(); paintTheme(); };
+document.querySelectorAll('[data-n]').forEach(c => { c.checked = !!u.notif[c.dataset.n]; c.onchange = () => { u.notif[c.dataset.n] = c.checked; L.updateUser(u.id, { notif: u.notif }); L.toast('Preferencia guardada'); }; });
+$('rs').onclick = () => { if (confirm('Se borrarán todos los datos locales y se restaurará la demo. ¿Continuar?')) { L.reset(); location.href = 'login.html'; } };
+$('lo2').onclick = L.logout; if (location.hash === '#soporte') document.querySelector('[data-t=soporte]').click();
+</script></main></body></html>

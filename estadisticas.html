@@ -1,0 +1,61 @@
+﻿<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="img/isotipo.png"><title>Estadísticas – Linkia</title><link rel="stylesheet" href="css/styles.css"></head>
+<body><main>
+<div class="page-h"><div><h1 style="margin:0">Estadísticas</h1><span class="muted">Conoce el rendimiento de tu Link en Bio y toma decisiones más informadas.</span></div><span class="spacer"></span>
+  <select id="per" style="width:auto;border-radius:14px"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="60">Últimos 60 días</option></select></div>
+<div class="grid g4" id="kpis"></div>
+<div class="grid" style="grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);margin-top:18px" id="mid">
+  <div class="card"><div class="row"><h3 style="margin:0">▮ Tráfico General</h3><span class="spacer"></span><div class="seg" id="seg"><button data-d="7">7 días</button><button data-d="30" class="on">30 días</button><button data-d="60">60 días</button></div></div>
+    <div style="position:relative;margin-top:10px"><canvas id="ch" style="width:100%;height:240px;display:block"></canvas><div class="tip" id="tip"></div></div></div>
+  <div class="card"><h3>◔ Distribución de Accesos</h3><div class="row" style="flex-wrap:nowrap;justify-content:center;margin-top:12px"><div class="donut" id="don"><div id="dc"></div></div><ul class="dl" id="dl" style="padding:0;margin:0"></ul></div></div>
+</div>
+<div class="card" style="margin-top:18px"><div class="row"><h3 style="margin:0">☰ Detalle de Actividad</h3><span class="spacer"></span><button class="btn ghost sm" id="ex">⤓ Exportar Reporte</button></div>
+  <div style="overflow:auto;margin-top:10px"><table><thead class="thead"><tr><th>Fecha</th><th>Visitas</th><th>Clics</th><th>Seguidores</th><th>Contactos WhatsApp</th><th>Acción</th></tr></thead><tbody id="tb"></tbody></table></div><div class="pager" id="pg"></div></div>
+<div class="modal" id="m"><div class="box"><h2 id="mt"></h2><div id="mb"></div><div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn" onclick="document.getElementById('m').classList.remove('open')">Cerrar</button></div></div></div>
+<script src="js/store.js"></script><script src="js/ui.js"></script>
+<script>
+const u = L.layout('estadisticas'), $ = id => document.getElementById(id);
+const DEV = { movil: ['Móvil', '#7E55D9'], escritorio: ['Escritorio', '#9879D9'], tablet: ['Tablet', '#D996A7'] };
+let days = 30, ev = [], rows = [], pg = 1, vis = [];
+const dayKey = t => new Date(t).toLocaleDateString('es-EC');
+function draw() {
+  days = +$('per').value; $('seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.d === days));
+  ev = L.events(u.id).filter(e => e.t >= Date.now() - days * 864e5); const n = t => ev.filter(e => e.type === t).length, s = t => L.series(ev, t, days);
+  $('kpis').innerHTML = L.kpi('👁', 'Visitas totales', n('visita'), s('visita'), L.delta('visita', days)) + L.kpi('🖱', 'Clics en enlaces', n('clic'), s('clic'), L.delta('clic', days)) + L.kpi('👥', 'Seguidores totales', n('seguidor'), s('seguidor'), L.delta('seguidor', days), '#D996A7', 1) + L.kpi('🛍', 'Contactos por WhatsApp', n('whatsapp'), s('whatsapp'), L.delta('whatsapp', days));
+  vis = ev.filter(e => e.type === 'visita'); const tot = Math.max(1, vis.length), cnt = k => vis.filter(e => e.dev === k).length; let a = 0;
+  $('don').style.background = `conic-gradient(${Object.keys(DEV).map(k => { const st = a; a += cnt(k) * 100 / tot; return `${DEV[k][1]} ${st}% ${a}%`; }).join(',')})`;
+  const top = Object.keys(DEV).sort((x, y) => cnt(y) - cnt(x))[0]; $('dc').innerHTML = `<span>${Math.round(cnt(top) * 100 / tot)}%<small>${DEV[top][0]}</small></span>`;
+  $('dl').innerHTML = Object.keys(DEV).map(k => `<li><i style="background:${DEV[k][1]}"></i>${DEV[k][0]} <b style="margin-left:auto;padding-left:14px">${Math.round(cnt(k) * 100 / tot)}%</b></li>`).join('');
+  const map = {}; ev.forEach(e => { const k = dayKey(e.t); (map[k] = map[k] || { t: e.t, v: 0, c: 0, s: 0, w: 0 }); const r = map[k]; if (e.type === 'visita') r.v++; if (e.type === 'clic') r.c++; if (e.type === 'seguidor') r.s++; if (e.type === 'whatsapp') r.w++; });
+  rows = Object.entries(map).map(([k, r]) => ({ k, ...r })).sort((x, y) => y.t - x.t); pg = 1; chart(-1); table();
+}
+let pts = [];
+function chart(hi) {
+  const cv = $('ch'), W = cv.width = cv.clientWidth * 2, H = cv.height = 480, x = cv.getContext('2d'), v = L.series(ev, 'visita', days), mx = Math.max(5, ...v) * 1.1, PL = 70, dark = document.documentElement.dataset.theme === 'dark';
+  const col = dark ? '#a6a9c4' : '#6b6f87'; x.font = '22px Poppins,sans-serif'; x.lineWidth = 2;
+  for (let i = 0; i <= 3; i++) { const y = 20 + (H - 70) * i / 3; x.strokeStyle = dark ? '#33396a' : '#ece8f8'; x.beginPath(); x.moveTo(PL, y); x.lineTo(W, y); x.stroke(); x.fillStyle = col; x.fillText(L.fmt(Math.round(mx * (1 - i / 3))), 6, y + 7); }
+  pts = v.map((val, i) => [PL + (W - PL - 16) * i / Math.max(1, days - 1), 20 + (H - 70) * (1 - val / mx)]);
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(126,85,217,.3)'); g.addColorStop(1, 'rgba(126,85,217,0)');
+  const path = () => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); };
+  path(); x.lineTo(pts[pts.length - 1][0], H - 50); x.lineTo(PL, H - 50); x.fillStyle = g; x.fill();
+  path(); x.strokeStyle = '#7E55D9'; x.lineWidth = 5; x.lineJoin = 'round'; x.stroke();
+  x.fillStyle = col; [0, 1, 2, 3, 4].forEach(k => { const i = Math.round((days - 1) * k / 4), d = new Date(Date.now() - (days - 1 - i) * 864e5); x.fillText(d.getDate() + ' ' + d.toLocaleDateString('es-EC', { month: 'short' }), pts[i][0] - 28, H - 14); });
+  if (hi >= 0) { const p = pts[hi]; x.strokeStyle = 'rgba(126,85,217,.4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(p[0], 10); x.lineTo(p[0], H - 50); x.stroke(); x.fillStyle = '#7E55D9'; x.beginPath(); x.arc(p[0], p[1], 10, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0], p[1], 4, 0, 7); x.fill(); }
+}
+$('ch').onmousemove = e => { const r = $('ch').getBoundingClientRect(), px = (e.clientX - r.left) * 2; let b = 0; pts.forEach((p, i) => { if (Math.abs(p[0] - px) < Math.abs(pts[b][0] - px)) b = i; }); chart(b);
+  const v = L.series(ev, 'visita', days)[b], d = new Date(Date.now() - (days - 1 - b) * 864e5), t = $('tip'); t.style.display = 'block'; t.innerHTML = `${v} visitas<br><span style="font-weight:400;color:#6b6f87">${d.getDate()} ${d.toLocaleDateString('es-EC', { month: 'short' })}</span>`; t.style.left = Math.min(r.width - 110, pts[b][0] / 2 - 40) + 'px'; t.style.top = Math.max(0, pts[b][1] / 2 - 62) + 'px'; };
+$('ch').onmouseleave = () => { $('tip').style.display = 'none'; chart(-1); };
+function table() {
+  const S = 5, pages = Math.max(1, Math.ceil(rows.length / S));
+  $('tb').innerHTML = rows.slice((pg - 1) * S, pg * S).map((r, i) => `<tr><td>${r.k}</td><td>${r.v}</td><td>${r.c}</td><td>${r.s}</td><td>${r.w}</td><td><button class="btn ghost sm" data-r="${(pg - 1) * S + i}" style="padding:3px 14px">Ver detalle</button></td></tr>`).join('') || '<tr><td colspan="6">Sin actividad.</td></tr>';
+  $('pg').innerHTML = `<button data-p="${Math.max(1, pg - 1)}">‹</button>` + Array.from({ length: Math.min(5, pages) }, (_, i) => { const n = Math.max(1, Math.min(pg - 2, pages - 4)) + i; return `<button class="${n === pg ? 'on' : ''}" data-p="${n}">${n}</button>`; }).join('') + `<button data-p="${Math.min(pages, pg + 1)}">›</button>`;
+}
+$('pg').onclick = e => { const b = e.target.closest('button'); if (b) { pg = +b.dataset.p; table(); } };
+$('tb').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; const r = rows[+b.dataset.r], day = ev.filter(x => dayKey(x.t) === r.k), by = k => day.filter(x => x.type === 'visita' && x.dev === k).length;
+  $('mt').textContent = 'Detalle del ' + r.k; const refs = {}; day.filter(x => x.type === 'clic' || x.type === 'whatsapp').forEach(x => refs[x.ref] = (refs[x.ref] || 0) + 1);
+  $('mb').innerHTML = `<p>Visitas: <b>${r.v}</b> · Móvil ${by('movil')} · Escritorio ${by('escritorio')} · Tablet ${by('tablet')}</p><h3>Más activos</h3>` + (Object.entries(refs).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `<div class="row"><span>${L.esc(k)}</span><span class="spacer"></span><b>${v}</b></div>`).join('') || '<p class="muted">Sin clics.</p>'); $('m').classList.add('open'); };
+$('seg').onclick = e => { if (e.target.dataset.d) { $('per').value = e.target.dataset.d; draw(); } };
+$('ex').onclick = () => { const csv = 'Fecha,Visitas,Clics,Seguidores,WhatsApp\n' + rows.map(r => [r.k, r.v, r.c, r.s, r.w].join(',')).join('\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'reporte-linkia.csv'; a.click(); L.toast('Reporte exportado ✔'); };
+$('per').onchange = draw; addEventListener('resize', () => chart(-1)); if (innerWidth < 1000) $('mid').style.gridTemplateColumns = '1fr'; draw();
+</script></main></body></html>

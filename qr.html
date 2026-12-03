@@ -1,0 +1,42 @@
+﻿<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="img/isotipo.png"><title>Código QR – Linkia</title><link rel="stylesheet" href="css/styles.css"></head>
+<body><main>
+<div class="page-h"><div><h1 style="margin:0">Código QR</h1><span class="muted">Comparte tu Link en Bio de forma rápida y sencilla.</span></div></div>
+<div class="grid" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)" id="top">
+  <div class="card"><div class="row" style="flex-wrap:nowrap;align-items:center;gap:24px"><div class="qrbox"><canvas id="c" style="width:200px;height:200px;display:block"></canvas></div>
+    <div><h3>Tu código QR</h3><p class="muted" style="font-size:.88rem">Escanéalo y dirige a tus clientes a tu Link en Bio.</p><button class="btn ghost" id="cp">❐ Copiar enlace</button></div></div>
+    <button class="btn block" id="dl" style="margin-top:18px;padding:14px">⤓ Descargar QR</button></div>
+  <div class="card"><h3>🎨 Personaliza tu QR</h3>
+    <div class="tabs" style="margin-bottom:6px"><button class="on" data-t="color">Color</button><button data-t="logo">Logo</button></div>
+    <div class="tabp on" id="t-color"><div class="qrsw" id="sw"></div></div>
+    <div class="tabp" id="t-logo"><p class="muted" style="font-size:.85rem">Sube tu logo para colocarlo al centro del QR.</p><input type="file" id="lf" accept="image/*"><button class="btn ghost sm" id="lc" style="margin-top:8px">Quitar logo</button></div>
+    <b>Estilo</b><div class="sty" id="st" style="margin:8px 0 16px"></div>
+    <b>Tamaño</b><div class="row" style="flex-wrap:nowrap"><input type="range" id="sz" min="50" max="100" step="5"><span id="szl" style="font-size:.85rem;color:var(--muted)"></span></div></div>
+</div>
+<div class="card" style="margin-top:18px"><h3>💡 Cómo usarlo</h3><div class="howto" style="gap:24px">
+  <div class="st"><b class="nn">1</b><div><b>Descarga tu QR</b><div class="muted" style="font-size:.8rem">Guárdalo en tu dispositivo.</div></div></div>
+  <div class="st"><b class="nn">2</b><div><b>Compártelo</b><div class="muted" style="font-size:.8rem">En tus redes, tarjetas o local.</div></div></div>
+  <div class="st"><b class="nn">3</b><div><b>Recibe más visitas</b><div class="muted" style="font-size:.8rem">Lleva más clientes a tu Link.</div></div></div></div></div>
+<script src="js/vendor/qrcode.js"></script><script src="js/store.js"></script><script src="js/ui.js"></script>
+<script>
+const u = L.layout('qr'), $ = id => document.getElementById(id), pg = L.page(u.id), url = L.publicUrl(pg.slug), o = L.db().qr[u.id];
+const COL = ['#7E55D9', '#1E2340', '#9879D9', '#D996A7', '#F4B393', '#5fb35f'];
+const ICO = { square: '▦', rounded: '▩', dots: '⁘', frame: '▢' };
+function draw() {
+  L.drawQR($('c'), url + '&src=qr', { ...o, size: 600 });
+  $('szl').textContent = (o.pct || 100) + '%'; $('sz').value = o.pct || 100; $('c').style.width = $('c').style.height = 200 * (o.pct || 100) / 100 + 'px';
+  $('sw').innerHTML = COL.map(c => `<div data-c="${c}" style="background:${c};${c.toLowerCase() === o.color.toLowerCase() ? 'outline:3px solid var(--purple);outline-offset:2px' : ''}">${c.toLowerCase() === o.color.toLowerCase() ? '✓' : ''}</div>`).join('');
+  $('st').innerHTML = Object.entries(ICO).map(([k, i]) => `<div class="${o.style === k ? 'on' : ''}" data-s="${k}" style="font-size:2rem;color:var(--text)">${i}</div>`).join('');
+}
+const save = () => { const x = L.db(); x.qr[u.id] = o; L.save(x); draw(); };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.tabp').forEach(p => p.classList.toggle('on', p.id === 't-' + b.dataset.t)); });
+$('sw').onclick = e => { if (e.target.dataset.c) { o.color = e.target.dataset.c; save(); } };
+$('st').onclick = e => { const s = e.target.closest('[data-s]'); if (s) { o.style = s.dataset.s; save(); } };
+$('sz').oninput = e => { o.pct = +e.target.value; save(); };
+$('lf').onchange = e => e.target.files[0] && L.readImg(e.target.files[0], 200, d => { o.logo = d; save(); });
+$('lc').onclick = () => { delete o.logo; save(); };
+$('cp').onclick = () => L.copy(url, 'Enlace copiado ✔');
+$('dl').onclick = () => { const c = document.createElement('canvas'); L.drawQR(c, url + '&src=qr', { ...o, size: Math.round(1000 * (o.pct || 100) / 100) }); setTimeout(() => { const a = document.createElement('a'); a.download = 'linkia-qr-' + pg.slug + '.png'; a.href = c.toDataURL('image/png'); a.click(); }, 150); };
+if (innerWidth < 1000) $('top').style.gridTemplateColumns = '1fr'; draw();
+</script></main></body></html>
