@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Bienvenido – Linkia</title><link rel="stylesheet" href="css/styles.css"></head>
-<body><main>
+<body><main style="max-width:1060px;margin:28px auto;padding:0 20px">
+<div class="row" style="margin-bottom:18px"><a class="logo" href="/" style="background-color:var(--navy);border-radius:12px;padding:6px 12px">Linkia</a><span class="spacer"></span><button type="button" class="btn ghost sm" onclick="L.logout()">Cerrar sesión</button></div>
 <div class="card" style="padding:26px 30px">
 <div class="steps" id="steps"></div>
 <div class="ob">
@@ -13,7 +14,7 @@
       <div class="err" id="e1"></div></div>
     <div id="s2" style="display:none"><h1 style="font-size:2rem">Personaliza tu <span style="color:var(--purple)">página</span></h1><p class="muted">Datos básicos. Podrás cambiarlos luego en el editor.</p>
       <label>Nombre de tu emprendimiento</label><input id="biz">
-      <label>WhatsApp (con código de país, ej. 593991234567)</label><input id="wa" inputmode="numeric">
+      <label>WhatsApp</label><div class="row" style="gap:8px;flex-wrap:nowrap"><select id="wac" style="width:155px;flex:none"></select><input id="wan" inputmode="numeric" placeholder="99 123 4567" style="flex:1"></div>
       <label>Tu enlace público</label><input id="slug"><div class="muted" style="font-size:.8rem" id="urlp"></div>
       <label>Plantilla</label><div class="opts" id="tpls" style="gap:12px"></div><div class="err" id="e2"></div></div>
     <div id="s3" style="display:none;text-align:center"><div style="font-size:3.2rem">🎉</div><h1>¡Todo listo!</h1><p class="muted" id="rec"></p><a class="btn" href="bio">Ir al editor de mi página →</a></div>
@@ -23,22 +24,28 @@
 </div></div>
 <script src="js/store.js"></script><script src="js/ui.js"></script><script src="js/profile.js"></script>
 <script>
-const u = L.layout('inicio'), $ = id => document.getElementById(id), page = L.page(u.id), sel = new Set(u.prefs.cats);
+const u = L.require(); L.applyTheme(); const $ = id => document.getElementById(id), page = L.page(u.id), sel = new Set(u.prefs.cats);
 let step = 1, tpl = page.draft.theme.template;
 const prev = () => { const c = JSON.parse(JSON.stringify(page.draft)); c.theme.template = tpl; c.name = ($('biz').value || 'Tu negocio'); c.tagline = 'Descubre más sobre nosotros ✨'; c.blocks.forEach(b => b.visible = ['banner', 'links', 'gallery'].includes(b.type)); c.links = [{ title: 'Tienda Online', url: '#', icon: '🛍️' }, { title: 'Contáctanos', url: '#', icon: '💬' }, { title: 'Síguenos en Instagram', url: '#', icon: '📸' }]; c.gallery = [L.emoji('🪴', '#d9e5d2', '#bcd2b0'), L.emoji('🧴', '#d9cdfb', '#9879D9'), L.emoji('📓', '#f3d9df', '#D996A7')]; $('pv').innerHTML = L.renderProfile(c, [], { cls: 'soft' }); };
 const draw = () => { $('steps').innerHTML = ['Tus preferencias', 'Personaliza tu página', '¡Listo!'].map((t, i) => `<div class="${i + 1 === step ? 'on' : i + 1 < step ? 'done' : ''}"><b>${i + 1}</b>${t}</div>`).join(''); [1, 2, 3].forEach(i => $('s' + i).style.display = i === step ? 'block' : 'none'); $('nav').style.display = step === 3 ? 'none' : 'flex'; prev(); };
 const cats = () => { $('cats').innerHTML = L.CATS.map(c => `<div class="cat ${sel.has(c[1]) ? 'on' : ''}" data-c="${c[1]}"><span style="font-size:2.2rem">${c[0]}</span>${c[1]}</div>`).join(''); $('oth').style.display = sel.has('Otro') ? 'block' : 'none'; };
 $('cats').onclick = e => { const c = e.target.closest('.cat'); if (!c) return; sel.has(c.dataset.c) ? sel.delete(c.dataset.c) : sel.add(c.dataset.c); cats(); };
-const tplDraw = () => { $('tpls').innerHTML = Object.entries(L.TEMPLATES).map(([k, t]) => `<div class="tpl-dot ${k === tpl ? 'on' : ''}" data-k="${k}" title="${t.name}" aria-label="${t.name}" style="background:${t.img ? `${t.bg} url(${t.img}) center/cover` : t.bg}"></div>`).join(''); };
+const tplKeys = () => { const ks = new Set(); L.CATS.filter(c => sel.has(c[1])).forEach(c => (c[3] || [c[2]]).forEach(k => ks.add(k))); return ks.size ? [...ks] : Object.keys(L.TEMPLATES); };
+const tplDraw = () => { $('tpls').innerHTML = tplKeys().map(k => { const t = L.TEMPLATES[k]; return `<div class="tpl-dot ${k === tpl ? 'on' : ''}" data-k="${k}" title="${t.name}" aria-label="${t.name}" style="background:${t.img ? `${t.bg} url(${t.img}) center/cover` : t.bg}"></div>`; }).join(''); };
 $('tpls').onclick = e => { const tk = e.target.closest('[data-k]'); if (tk) { tpl = tk.dataset.k; tplDraw(); prev(); } };
-$('biz').value = u.id === 'u1' ? page.draft.name : ''; $('biz').oninput = prev; $('wa').value = page.draft.whatsapp; $('slug').value = page.slug;
+$('wac').innerHTML = L.COUNTRIES.map(([k, n]) => `<option value="${k}">${n.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim()} (+${k})</option>`).join('');
+const fmtWa = s => { const d = String(s || '').replace(/\D/g, ''); return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 9), d.slice(9)].filter(Boolean).join(' '); };
+const waStr = String(page.draft.whatsapp || '').replace(/\D/g, ''), waM = [...L.COUNTRIES].sort((a, b) => b[0].length - a[0].length).find(([k]) => waStr.startsWith(k));
+$('wac').value = waM ? waM[0] : '593'; $('wan').value = fmtWa(waM ? waStr.slice(waM[0].length) : waStr);
+$('wan').oninput = () => { $('wan').value = fmtWa($('wan').value); };
+$('biz').value = u.id === 'u1' ? page.draft.name : ''; $('biz').oninput = prev; $('slug').value = page.slug;
 const up = () => $('urlp').textContent = L.publicUrl(L.slugify($('slug').value)); $('slug').oninput = up; up();
 $('back').onclick = () => { if (step === 1) location.href = '/'; else { step--; draw(); } };
 $('next').onclick = async () => {
   if (step === 1) { if (!sel.size) return $('e1').textContent = 'Selecciona al menos una categoría.'; $('e1').textContent = ''; tpl = L.CATS.find(c => sel.has(c[1]))[2]; L.updateUser(u.id, { prefs: { cats: [...sel], other: $('other').value } }); tplDraw(); step = 2; return draw(); }
   if (!$('biz').value.trim()) return $('e2').textContent = 'Escribe el nombre de tu emprendimiento.';
   const slug = L.slugify($('slug').value), ex = await L.pageBySlug(slug); if (ex && ex.uid !== u.id) return $('e2').textContent = 'Ese enlace ya está en uso.';
-  const d = page.draft; d.name = $('biz').value.trim(); d.whatsapp = $('wa').value.replace(/\D/g, ''); d.theme.template = tpl;
+  const d = page.draft; d.name = $('biz').value.trim(); const wn = $('wan').value.replace(/\D/g, ''); d.whatsapp = wn ? ($('wac').value + wn) : ''; d.theme.template = tpl;
   L.savePage(u.id, { slug, draft: d, published: JSON.parse(JSON.stringify(d)) }); L.updateUser(u.id, { onboarded: true });
   $('rec').innerHTML = `Te recomendamos la plantilla <b>${L.TEMPLATES[tpl].name}</b> para ${[...sel].join(', ')}. Ahora agrega tus enlaces y productos.`; step = 3; draw(); };
 cats(); draw();

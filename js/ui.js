@@ -13,9 +13,12 @@ L.spark = (vals, color) => { const mx = Math.max(1, ...vals), n = vals.length, p
   const id = 'g' + Math.random().toString(36).slice(2, 6); return `<svg class="sp" viewBox="0 0 100 40" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d} L100 40 L0 40Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
 L.kpi = (icon, label, total, vals, delta, color = '#7E55D9', rose) => `<div class="card kpi"><span class="ic ${rose ? 'rose' : ''}">${icon}</span><div><div class="n">${L.fmt(total)}</div><div class="l">${label}</div><div class="up">${delta >= 0 ? '↑' : '↓'} ${Math.abs(delta)}%</div></div>${L.spark(vals, color)}</div>`;
 
+const EYE_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_SHUT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+document.querySelectorAll('[data-eye]').forEach(b => b.innerHTML = EYE_OPEN);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-eye]');
-  if (b) { const i = b.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁' : '🙈'; }
+  if (b) { const i = b.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; b.innerHTML = i.type === 'password' ? EYE_OPEN : EYE_SHUT; }
   const dd = document.getElementById('dd'); if (dd && !e.target.closest('.umenu')) dd.classList.remove('open');
 });
 

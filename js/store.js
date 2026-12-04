@@ -70,7 +70,14 @@ const L = {};
     x: svg('<path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.81-5.96 6.81H1.69l7.73-8.84L1.25 2.25h6.82l4.71 6.23 5.46-6.23zm-1.16 17.52h1.83L7.08 4.13H5.11l11.97 15.64z"/>'),
     linkedin: svg('<path fill="currentColor" d="M6.94 8.5H3.56V19.5h3.38V8.5zM5.25 3.5a1.96 1.96 0 100 3.92 1.96 1.96 0 000-3.92zM20.44 13.02c0-3.03-1.62-4.77-4.24-4.77-1.95 0-2.83 1.07-3.32 1.83V8.5H9.5c.04.99 0 11 0 11h3.38v-6.14c0-.33.02-.66.12-.9.26-.66.86-1.34 1.86-1.34 1.31 0 1.84 1 1.84 2.47V19.5h3.74v-6.48z"/>')
   };
-  L.CATS = [['💻', 'Tecnología y Digital', 'noche'], ['👗', 'Moda y Accesorios', 'cuarzo'], ['💄', 'Belleza y Cuidado Personal', 'lavanda'], ['🏡', 'Hogar y Decoración', 'clasica'], ['🧸', 'Entretenimiento y Juguetes', 'lavanda'], ['✨', 'Otro', 'clasica']];
+  L.CATS = [
+    ['💻', 'Tecnología y Digital', 'noche', ['noche', 'marmol', 'rayos', 'clasica']],
+    ['👗', 'Moda y Accesorios', 'cuarzo', ['cuarzo', 'margaritas', 'lavanda', 'marmol']],
+    ['💄', 'Belleza y Cuidado Personal', 'lavanda', ['lavanda', 'cuarzo', 'margaritas', 'brisa']],
+    ['🏡', 'Hogar y Decoración', 'clasica', ['margaritas', 'clasica', 'brisa', 'cuarzo']],
+    ['🧸', 'Entretenimiento y Juguetes', 'lavanda', ['rayos', 'brisa', 'lavanda', 'margaritas']],
+    ['✨', 'Otro', 'clasica', ['clasica', 'lavanda', 'noche', 'margaritas']]
+  ];
 
   L.defaultContent = (name) => ({
     name, tagline: 'Emprendimiento del suroeste de Guayaquil', about: 'Cuéntales a tus clientes quién eres y qué haces.',
