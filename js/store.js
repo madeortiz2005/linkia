@@ -15,7 +15,11 @@ const L = {};
     clasica: { name: 'Clásica', bg: '#F2F2F2', text: '#1E2340', card: '#ffffff' },
     noche: { name: 'Noche', bg: '#1E2340', text: '#ffffff', card: '#2b3157' },
     lavanda: { name: 'Lavanda', bg: 'linear-gradient(160deg,#9879D9,#D996A7)', text: '#ffffff', card: 'rgba(255,255,255,.25)' },
-    cuarzo: { name: 'Cuarzo', bg: '#fbeff2', text: '#1E2340', card: '#ffffff' }
+    cuarzo: { name: 'Cuarzo', bg: '#fbeff2', text: '#1E2340', card: '#ffffff' },
+    margaritas: { name: 'Margaritas', bg: '#F3DC99', img: 'img/tpl-margaritas.jpg', text: '#1E2340', card: 'rgba(255,255,255,.88)' },
+    rayos: { name: 'Rayos', bg: '#7690BA', img: 'img/tpl-rayos.jpg', text: '#ffffff', card: 'rgba(30,35,64,.42)' },
+    brisa: { name: 'Brisa', bg: '#7D94BF', img: 'img/tpl-brisa.jpg', text: '#ffffff', card: 'rgba(30,35,64,.35)' },
+    marmol: { name: 'Mármol', bg: '#1F2430', img: 'img/tpl-marmol.jpg', text: '#ffffff', card: 'rgba(255,255,255,.10)' }
   };
   L.PALETTE = ['#7E55D9', '#9879D9', '#D996A7', '#1E2340', '#2e9d6a'];
   L.FONTS = { 'Moderna': "'Segoe UI',Inter,Arial,sans-serif", 'Elegante': "Georgia,'Times New Roman',serif", 'Redondeada': "'Trebuchet MS',Verdana,sans-serif", 'Bootzy': "'Bootzy','Segoe UI',sans-serif", 'Técnica': "'Consolas','Courier New',monospace" };

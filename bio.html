@@ -40,7 +40,7 @@ const same = () => JSON.stringify(c) === JSON.stringify(pg.published);
 function change() { L.savePage(u.id, { draft: c }); paint(); }
 function paint() {
   $('pv').innerHTML = L.renderProfile(c, ps); $('st').style.display = same() ? 'none' : 'inline-block'; $('shl').textContent = c.spacerH;
-  $('tpl').innerHTML = Object.entries(L.TEMPLATES).map(([k, t]) => `<div class="opt ${c.theme.template === k ? 'on' : ''}" data-k="${k}">${t.name}</div>`).join('');
+  $('tpl').innerHTML = Object.entries(L.TEMPLATES).map(([k, t]) => `<div class="opt tpl-opt ${c.theme.template === k ? 'on' : ''}" data-k="${k}"><span class="tpl-prev" style="background:${t.img ? `${t.bg} url(${t.img}) center/cover` : t.bg}"></span>${t.name}</div>`).join('');
   $('pal').innerHTML = L.PALETTE.map(x => `<div class="swatch ${c.theme.color.toLowerCase() === x.toLowerCase() ? 'on' : ''}" data-c="${x}" style="background:${x}"></div>`).join('') + `<input type="color" value="${c.theme.color}" id="cc" style="width:44px">`;
   document.querySelectorAll('[data-opt]').forEach(g => g.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', get(g.dataset.opt) === o.dataset.v)));
 }
@@ -76,10 +76,10 @@ document.addEventListener('change', e => { const t = e.target;
   if (t.dataset.img && t.files[0]) L.readImg(t.files[0], t.dataset.img === 'theme.bgImage' ? 1000 : 700, d => { set(t.dataset.img, d); change(); });
   if (t.id === 'galf') [...t.files].forEach(f => L.readImg(f, 600, d => { c.gallery.push(d); change(); lists(); }));
   if (t.dataset.l || t.dataset.s) { lists(); } });
-document.addEventListener('click', e => { const d = e.target.dataset, t = e.target;
-  if (d.k) { c.theme.template = d.k; change(); }
+document.addEventListener('click', e => { const d = e.target.dataset, t = e.target, tk = t.closest('[data-k]'), opt = t.closest('[data-opt]'), ov = t.closest('[data-v]');
+  if (tk) { c.theme.template = tk.dataset.k; change(); }
   if (d.c) { c.theme.color = d.c; change(); }
-  if (t.closest('[data-opt]') && d.v) { set(t.closest('[data-opt]').dataset.opt, d.v); change(); }
+  if (opt && ov) { set(opt.dataset.opt, ov.dataset.v); change(); }
   if (d.clear) { set(d.clear, ''); change(); }
   if (d.bm) { move(c.blocks, +d.bm, +d.d); change(); lists(); }
   if (d.lm) { move(c.links, +d.lm, +d.d); change(); lists(); }

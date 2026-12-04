@@ -2,7 +2,8 @@
 L.renderProfile = (c, products, o = {}) => {
   const t = L.TEMPLATES[c.theme.template] || L.TEMPLATES.clasica, th = c.theme;
   const rad = th.radius === 'square' ? '4px' : '16px', sh = th.shadow === 'on' ? '0 4px 12px rgba(0,0,0,.18)' : 'none';
-  const bg = th.bgImage ? `url(${th.bgImage})` : t.bg;
+  const rootBase = location.protocol.startsWith('http') ? '/' : '';
+  const bg = th.bgImage ? `url(${th.bgImage})` : (t.img ? `${t.bg} url(${o.base || rootBase}${t.img})` : t.bg);
   const style = `--pf-font:${L.FONTS[th.font] || L.FONTS.Moderna};--pf-text:${t.text};--pf-bg:${bg};--pf-card:${t.card};--pf-color:${th.color};--pf-rad:${rad};--pf-sh:${sh}`;
   const E = L.esc, ini = E((c.name || '?').trim()[0] || '?').toUpperCase();
   const yt = u => { const m = /(?:v=|youtu\.be\/|embed\/)([\w-]{11})/.exec(u); return m ? m[1] : null; };
@@ -19,7 +20,6 @@ L.renderProfile = (c, products, o = {}) => {
     video: () => c.videos.length ? `<div class="bk"><h3>Videos</h3>${c.videos.map(u => yt(u) ? `<iframe src="https://www.youtube.com/embed/${yt(u)}" allowfullscreen loading="lazy"></iframe>` : `<a class="lk" href="${E(u)}" target="_blank">▶ Ver publicación</a>`).join('')}</div>` : '',
     spacer: () => `<div style="height:${+c.spacerH || 30}px"></div>`
   };
-  const rootBase = location.protocol.startsWith('http') ? '/' : '';
   return `<div class="pf ${o.cls || ''}" data-font="${th.font}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type]() : '').join('')}<a class="wm" href="${o.home || (rootBase || 'index.html')}" target="_blank" rel="noopener"><img src="${o.base || rootBase}img/isotipo.png" alt="">Creado con <b>Linkia</b></a></div>`;
 };
 L.bindProfile = (el, track) => el.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a && track) L.track(a.dataset.track, a.dataset.ref); });
