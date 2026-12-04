@@ -328,3 +328,7 @@ aside.side-nav nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;st
 .cp-foot input{flex:1;min-width:0;padding:6px 8px;font-size:.82rem;font-family:Consolas,monospace;border-radius:10px;text-transform:uppercase}
 .cp-foot .btn{padding:6px 12px;font-size:.78rem}
 .blk-sp .sw input:checked+span{background:#38bdf8}
+.seg-tabs{display:inline-flex;gap:6px;padding:5px;background:var(--card);border:1px solid var(--border);border-radius:999px;margin-bottom:14px;box-shadow:0 2px 10px rgba(126,85,217,.06)}
+.seg-tabs button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font:inherit;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
+.seg-tabs button:hover{color:var(--text)}
+.seg-tabs button.on{background:var(--purple);color:#fff;box-shadow:0 3px 10px rgba(126,85,217,.28)}
