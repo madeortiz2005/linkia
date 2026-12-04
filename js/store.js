@@ -24,6 +24,41 @@ const L = {};
   L.PALETTE = ['#7E55D9', '#9879D9', '#D996A7', '#1E2340', '#2e9d6a'];
   L.FONTS = { 'Moderna': "'Segoe UI',Inter,Arial,sans-serif", 'Elegante': "Georgia,'Times New Roman',serif", 'Redondeada': "'Trebuchet MS',Verdana,sans-serif", 'Bootzy': "'Bootzy','Segoe UI',sans-serif", 'Stabilo': "'Stabilo','Segoe UI',sans-serif", 'Vilone': "'Vilone','Segoe UI',sans-serif", 'Técnica': "'Consolas','Courier New',monospace" };
   L.ICONS = { '🔗': 'Enlace', '🛍️': 'Tienda', '📍': 'Ubicación', '📞': 'Llamar', '🎂': 'Pedidos', '📖': 'Catálogo', '⭐': 'Destacado', '🎁': 'Ofertas' };
+  L.COUNTRIES = [
+    ['593','🇪🇨 Ecuador'],['54','🇦🇷 Argentina'],['591','🇧🇴 Bolivia'],['55','🇧🇷 Brasil'],['56','🇨🇱 Chile'],
+    ['57','🇨🇴 Colombia'],['506','🇨🇷 Costa Rica'],['53','🇨🇺 Cuba'],['503','🇸🇻 El Salvador'],['34','🇪🇸 España'],
+    ['1','🇺🇸 Estados Unidos / Canadá'],['502','🇬🇹 Guatemala'],['504','🇭🇳 Honduras'],['52','🇲🇽 México'],
+    ['505','🇳🇮 Nicaragua'],['507','🇵🇦 Panamá'],['595','🇵🇾 Paraguay'],['51','🇵🇪 Perú'],['1787','🇵🇷 Puerto Rico'],
+    ['1809','🇩🇴 Rep. Dominicana'],['598','🇺🇾 Uruguay'],['58','🇻🇪 Venezuela'],
+    ['93','🇦🇫 Afganistán'],['355','🇦🇱 Albania'],['49','🇩🇪 Alemania'],['376','🇦🇩 Andorra'],['244','🇦🇴 Angola'],
+    ['966','🇸🇦 Arabia Saudita'],['213','🇩🇿 Argelia'],['374','🇦🇲 Armenia'],['61','🇦🇺 Australia'],['43','🇦🇹 Austria'],
+    ['994','🇦🇿 Azerbaiyán'],['880','🇧🇩 Bangladés'],['32','🇧🇪 Bélgica'],['501','🇧🇿 Belice'],['375','🇧🇾 Bielorrusia'],
+    ['387','🇧🇦 Bosnia'],['267','🇧🇼 Botsuana'],['359','🇧🇬 Bulgaria'],['226','🇧🇫 Burkina Faso'],['257','🇧🇮 Burundi'],
+    ['855','🇰🇭 Camboya'],['237','🇨🇲 Camerún'],['974','🇶🇦 Catar'],['235','🇹🇩 Chad'],['86','🇨🇳 China'],
+    ['357','🇨🇾 Chipre'],['269','🇰🇲 Comoras'],['242','🇨🇬 Congo'],['82','🇰🇷 Corea del Sur'],['850','🇰🇵 Corea del Norte'],
+    ['225','🇨🇮 Costa de Marfil'],['385','🇭🇷 Croacia'],['45','🇩🇰 Dinamarca'],['20','🇪🇬 Egipto'],
+    ['971','🇦🇪 Emiratos Árabes'],['291','🇪🇷 Eritrea'],['421','🇸🇰 Eslovaquia'],['386','🇸🇮 Eslovenia'],
+    ['372','🇪🇪 Estonia'],['251','🇪🇹 Etiopía'],['63','🇵🇭 Filipinas'],['358','🇫🇮 Finlandia'],['33','🇫🇷 Francia'],
+    ['241','🇬🇦 Gabón'],['220','🇬🇲 Gambia'],['995','🇬🇪 Georgia'],['233','🇬🇭 Ghana'],['30','🇬🇷 Grecia'],
+    ['224','🇬🇳 Guinea'],['592','🇬🇾 Guyana'],['509','🇭🇹 Haití'],['36','🇭🇺 Hungría'],['91','🇮🇳 India'],
+    ['62','🇮🇩 Indonesia'],['964','🇮🇶 Irak'],['98','🇮🇷 Irán'],['353','🇮🇪 Irlanda'],['354','🇮🇸 Islandia'],
+    ['972','🇮🇱 Israel'],['39','🇮🇹 Italia'],['1876','🇯🇲 Jamaica'],['81','🇯🇵 Japón'],['962','🇯🇴 Jordania'],
+    ['7','🇷🇺 Rusia / Kazajistán'],['254','🇰🇪 Kenia'],['996','🇰🇬 Kirguistán'],['965','🇰🇼 Kuwait'],['856','🇱🇦 Laos'],
+    ['371','🇱🇻 Letonia'],['961','🇱🇧 Líbano'],['231','🇱🇷 Liberia'],['218','🇱🇾 Libia'],['423','🇱🇮 Liechtenstein'],
+    ['370','🇱🇹 Lituania'],['352','🇱🇺 Luxemburgo'],['389','🇲🇰 Macedonia'],['261','🇲🇬 Madagascar'],['60','🇲🇾 Malasia'],
+    ['265','🇲🇼 Malaui'],['960','🇲🇻 Maldivas'],['223','🇲🇱 Malí'],['356','🇲🇹 Malta'],['212','🇲🇦 Marruecos'],
+    ['230','🇲🇺 Mauricio'],['222','🇲🇷 Mauritania'],['373','🇲🇩 Moldavia'],['377','🇲🇨 Mónaco'],['976','🇲🇳 Mongolia'],
+    ['382','🇲🇪 Montenegro'],['258','🇲🇿 Mozambique'],['95','🇲🇲 Myanmar'],['264','🇳🇦 Namibia'],['977','🇳🇵 Nepal'],
+    ['227','🇳🇪 Níger'],['234','🇳🇬 Nigeria'],['47','🇳🇴 Noruega'],['64','🇳🇿 Nueva Zelanda'],['968','🇴🇲 Omán'],
+    ['31','🇳🇱 Países Bajos'],['92','🇵🇰 Pakistán'],['970','🇵🇸 Palestina'],['675','🇵🇬 Papúa N. Guinea'],
+    ['48','🇵🇱 Polonia'],['351','🇵🇹 Portugal'],['44','🇬🇧 Reino Unido'],['420','🇨🇿 Rep. Checa'],
+    ['250','🇷🇼 Ruanda'],['40','🇷🇴 Rumania'],['221','🇸🇳 Senegal'],['381','🇷🇸 Serbia'],['65','🇸🇬 Singapur'],
+    ['963','🇸🇾 Siria'],['252','🇸🇴 Somalia'],['94','🇱🇰 Sri Lanka'],['27','🇿🇦 Sudáfrica'],['249','🇸🇩 Sudán'],
+    ['46','🇸🇪 Suecia'],['41','🇨🇭 Suiza'],['597','🇸🇷 Surinam'],['66','🇹🇭 Tailandia'],['886','🇹🇼 Taiwán'],
+    ['255','🇹🇿 Tanzania'],['992','🇹🇯 Tayikistán'],['228','🇹🇬 Togo'],['1868','🇹🇹 Trinidad y Tobago'],
+    ['216','🇹🇳 Túnez'],['993','🇹🇲 Turkmenistán'],['90','🇹🇷 Turquía'],['380','🇺🇦 Ucrania'],['256','🇺🇬 Uganda'],
+    ['998','🇺🇿 Uzbekistán'],['84','🇻🇳 Vietnam'],['967','🇾🇪 Yemen'],['260','🇿🇲 Zambia'],['263','🇿🇼 Zimbabue']
+  ];
   const svg = (b, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}>${b}</svg>`;
   L.NET_NAMES = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', whatsapp: 'WhatsApp', x: 'X', linkedin: 'LinkedIn' };
   L.NETS = {
