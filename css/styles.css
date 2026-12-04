@@ -332,3 +332,20 @@ aside.side-nav nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;st
 .seg-tabs button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font:inherit;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
 .seg-tabs button:hover{color:var(--text)}
 .seg-tabs button.on{background:var(--purple);color:#fff;box-shadow:0 3px 10px rgba(126,85,217,.28)}
+.cal-wrap{position:relative}
+.cal-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(126,85,217,.06)}
+.cal-btn:hover{border-color:var(--purple)}
+.cal-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:70;width:264px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:12px;box-shadow:0 16px 36px rgba(30,35,64,.16)}
+.cal-pre{display:flex;gap:6px;margin-bottom:10px}
+.cal-pre button{flex:1;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:999px;padding:4px 8px;font:inherit;font-size:.74rem;font-weight:600;cursor:pointer}
+.cal-pre button.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+.cal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:.84rem;font-weight:700;text-transform:capitalize}
+.cal-hd button{border:0;background:var(--soft);color:var(--purple);width:26px;height:26px;border-radius:50%;cursor:pointer;font-weight:700;display:grid;place-items:center}
+.cal-wk,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-wk span{font-size:.68rem;color:var(--muted);font-weight:700;padding:2px 0}
+.cal-grid button{border:0;background:transparent;color:var(--text);height:28px;border-radius:8px;font:inherit;font-size:.76rem;cursor:pointer}
+.cal-grid button:hover:not(:disabled){background:var(--soft)}
+.cal-grid button.in{background:var(--soft);color:var(--purple);border-radius:0}
+.cal-grid button.st,.cal-grid button.en{background:var(--purple);color:#fff;font-weight:700;border-radius:8px}
+.cal-grid button:disabled{opacity:.3;cursor:default}
+.cal-ft{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted)}

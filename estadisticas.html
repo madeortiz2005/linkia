@@ -3,7 +3,16 @@
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Estadísticas – Linkia</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><main>
 <div class="page-h"><div><h1 style="margin:0">Estadísticas</h1><span class="muted">Conoce el rendimiento de tu Link en Bio y toma decisiones más informadas.</span></div><span class="spacer"></span>
-  <select id="per" style="width:auto;border-radius:14px"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="60">Últimos 60 días</option></select></div>
+  <div class="cal-wrap" id="calWrap">
+    <button type="button" class="cal-btn" id="calBtn"><span id="calLbl">Últimos 30 días</span> <span style="opacity:.6">▾</span></button>
+    <div class="cal-pop" id="calPop" hidden>
+      <div class="cal-pre" id="calPre"><button type="button" data-p="7">7 días</button><button type="button" data-p="30" class="on">30 días</button><button type="button" data-p="60">60 días</button></div>
+      <div class="cal-hd"><button type="button" id="calPrev">‹</button><span id="calMon"></span><button type="button" id="calNext">›</button></div>
+      <div class="cal-wk"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-ft"><span id="calRng"></span><button type="button" class="btn sm" id="calOk" style="padding:4px 12px;font-size:.74rem">Aplicar</button></div>
+    </div>
+  </div></div>
 <div class="grid g4" id="kpis"></div>
 <div class="grid" style="grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);margin-top:18px" id="mid">
   <div class="card"><div class="row"><h3 style="margin:0">▮ Tráfico General</h3><span class="spacer"></span><div class="seg" id="seg"><button data-d="7">7 días</button><button data-d="30" class="on">30 días</button><button data-d="60">60 días</button></div></div>
@@ -17,11 +26,20 @@
 <script>
 const u = L.layout('estadisticas'), $ = id => document.getElementById(id);
 const DEV = { movil: ['Móvil', '#7E55D9'], escritorio: ['Escritorio', '#9879D9'], tablet: ['Tablet', '#D996A7'] };
-let days = 30, ev = [], rows = [], pg = 1, vis = [];
+let days = 30, preset = 30, ev = [], rows = [], pg = 1, vis = [];
+const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+const eod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime();
+let rEnd = eod(new Date()), rStart = sod(new Date(Date.now() - 29 * 864e5)), calView = new Date(), pickA = null, pickB = null;
 const dayKey = t => new Date(t).toLocaleDateString('es-EC');
+const fmtS = t => new Date(t).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' });
+const seriesRange = (evs, type) => { const a = Array(days).fill(0); evs.forEach(e => { if (e.type !== type) return; const i = Math.floor((e.t - rStart) / 864e5); if (i >= 0 && i < days) a[i]++; }); return a; };
+function setPreset(d) { preset = d; const now = new Date(); rEnd = eod(now); rStart = sod(new Date(now.getTime() - (d - 1) * 864e5)); draw(); }
 function draw() {
-  days = +$('per').value; $('seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.d === days));
-  ev = L.events(u.id).filter(e => e.t >= Date.now() - days * 864e5); const n = t => ev.filter(e => e.type === t).length, s = t => L.series(ev, t, days);
+  days = Math.max(1, Math.round((rEnd - rStart + 1) / 864e5));
+  $('calLbl').textContent = preset ? `Últimos ${preset} días` : `${fmtS(rStart)} – ${fmtS(rEnd)}`;
+  $('seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.d === preset));
+  $('calPre').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.p === preset));
+  ev = L.events(u.id).filter(e => e.t >= rStart && e.t <= rEnd); const n = t => ev.filter(e => e.type === t).length, s = t => seriesRange(ev, t);
   $('kpis').innerHTML = L.kpi('👁', 'Visitas totales', n('visita'), s('visita'), L.delta('visita', days)) + L.kpi('🖱', 'Clics en enlaces', n('clic'), s('clic'), L.delta('clic', days)) + L.kpi('👥', 'Seguidores totales', n('seguidor'), s('seguidor'), L.delta('seguidor', days), '#D996A7', 1) + L.kpi('🛍', 'Contactos por WhatsApp', n('whatsapp'), s('whatsapp'), L.delta('whatsapp', days));
   vis = ev.filter(e => e.type === 'visita'); const tot = Math.max(1, vis.length), cnt = k => vis.filter(e => e.dev === k).length; let a = 0;
   $('don').style.background = `conic-gradient(${Object.keys(DEV).map(k => { const st = a; a += cnt(k) * 100 / tot; return `${DEV[k][1]} ${st}% ${a}%`; }).join(',')})`;
@@ -32,7 +50,7 @@ function draw() {
 }
 let pts = [];
 function chart(hi) {
-  const cv = $('ch'), W = cv.width = cv.clientWidth * 2, H = cv.height = 480, x = cv.getContext('2d'), v = L.series(ev, 'visita', days), mx = Math.max(5, ...v) * 1.1, PL = 70, dark = document.documentElement.dataset.theme === 'dark';
+  const cv = $('ch'), W = cv.width = cv.clientWidth * 2, H = cv.height = 480, x = cv.getContext('2d'), v = seriesRange(ev, 'visita'), mx = Math.max(5, ...v) * 1.1, PL = 70, dark = document.documentElement.dataset.theme === 'dark';
   const col = dark ? '#a6a9c4' : '#6b6f87'; x.font = '22px Poppins,sans-serif'; x.lineWidth = 2;
   for (let i = 0; i <= 3; i++) { const y = 20 + (H - 70) * i / 3; x.strokeStyle = dark ? '#33396a' : '#ece8f8'; x.beginPath(); x.moveTo(PL, y); x.lineTo(W, y); x.stroke(); x.fillStyle = col; x.fillText(L.fmt(Math.round(mx * (1 - i / 3))), 6, y + 7); }
   pts = v.map((val, i) => [PL + (W - PL - 16) * i / Math.max(1, days - 1), 20 + (H - 70) * (1 - val / mx)]);
@@ -40,11 +58,11 @@ function chart(hi) {
   const path = () => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); };
   path(); x.lineTo(pts[pts.length - 1][0], H - 50); x.lineTo(PL, H - 50); x.fillStyle = g; x.fill();
   path(); x.strokeStyle = '#7E55D9'; x.lineWidth = 5; x.lineJoin = 'round'; x.stroke();
-  x.fillStyle = col; [0, 1, 2, 3, 4].forEach(k => { const i = Math.round((days - 1) * k / 4), d = new Date(Date.now() - (days - 1 - i) * 864e5); x.fillText(d.getDate() + ' ' + d.toLocaleDateString('es-EC', { month: 'short' }), pts[i][0] - 28, H - 14); });
+  x.fillStyle = col; [0, 1, 2, 3, 4].forEach(k => { const i = Math.round((days - 1) * k / 4), d = new Date(rStart + i * 864e5); x.fillText(d.getDate() + ' ' + d.toLocaleDateString('es-EC', { month: 'short' }), pts[i][0] - 28, H - 14); });
   if (hi >= 0) { const p = pts[hi]; x.strokeStyle = 'rgba(126,85,217,.4)'; x.lineWidth = 2; x.beginPath(); x.moveTo(p[0], 10); x.lineTo(p[0], H - 50); x.stroke(); x.fillStyle = '#7E55D9'; x.beginPath(); x.arc(p[0], p[1], 10, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0], p[1], 4, 0, 7); x.fill(); }
 }
 $('ch').onmousemove = e => { const r = $('ch').getBoundingClientRect(), px = (e.clientX - r.left) * 2; let b = 0; pts.forEach((p, i) => { if (Math.abs(p[0] - px) < Math.abs(pts[b][0] - px)) b = i; }); chart(b);
-  const v = L.series(ev, 'visita', days)[b], d = new Date(Date.now() - (days - 1 - b) * 864e5), t = $('tip'); t.style.display = 'block'; t.innerHTML = `${v} visitas<br><span style="font-weight:400;color:#6b6f87">${d.getDate()} ${d.toLocaleDateString('es-EC', { month: 'short' })}</span>`; t.style.left = Math.min(r.width - 110, pts[b][0] / 2 - 40) + 'px'; t.style.top = Math.max(0, pts[b][1] / 2 - 62) + 'px'; };
+  const v = seriesRange(ev, 'visita')[b], d = new Date(rStart + b * 864e5), t = $('tip'); t.style.display = 'block'; t.innerHTML = `${v} visitas<br><span style="font-weight:400;color:#6b6f87">${d.getDate()} ${d.toLocaleDateString('es-EC', { month: 'short' })}</span>`; t.style.left = Math.min(r.width - 110, pts[b][0] / 2 - 40) + 'px'; t.style.top = Math.max(0, pts[b][1] / 2 - 62) + 'px'; };
 $('ch').onmouseleave = () => { $('tip').style.display = 'none'; chart(-1); };
 function table() {
   const S = 5, pages = Math.max(1, Math.ceil(rows.length / S));
@@ -55,7 +73,27 @@ $('pg').onclick = e => { const b = e.target.closest('button'); if (b) { pg = +b.
 $('tb').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; const r = rows[+b.dataset.r], day = ev.filter(x => dayKey(x.t) === r.k), by = k => day.filter(x => x.type === 'visita' && x.dev === k).length;
   $('mt').textContent = 'Detalle del ' + r.k; const refs = {}; day.filter(x => x.type === 'clic' || x.type === 'whatsapp').forEach(x => refs[x.ref] = (refs[x.ref] || 0) + 1);
   $('mb').innerHTML = `<p>Visitas: <b>${r.v}</b> · Móvil ${by('movil')} · Escritorio ${by('escritorio')} · Tablet ${by('tablet')}</p><h3>Más activos</h3>` + (Object.entries(refs).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `<div class="row"><span>${L.esc(k)}</span><span class="spacer"></span><b>${v}</b></div>`).join('') || '<p class="muted">Sin clics.</p>'); $('m').classList.add('open'); };
-$('seg').onclick = e => { if (e.target.dataset.d) { $('per').value = e.target.dataset.d; draw(); } };
+$('seg').onclick = e => { if (e.target.dataset.d) setPreset(+e.target.dataset.d); };
 $('ex').onclick = () => { const csv = 'Fecha,Visitas,Clics,Seguidores,WhatsApp\n' + rows.map(r => [r.k, r.v, r.c, r.s, r.w].join(',')).join('\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'reporte-linkia.csv'; a.click(); L.toast('Reporte exportado ✔'); };
-$('per').onchange = draw; addEventListener('resize', () => chart(-1)); if (innerWidth < 1000) $('mid').style.gridTemplateColumns = '1fr'; draw();
+function renderCal() {
+  const y = calView.getFullYear(), m = calView.getMonth(), first = new Date(y, m, 1), pad = (first.getDay() + 6) % 7, total = new Date(y, m + 1, 0).getDate(), today = eod(new Date());
+  $('calMon').textContent = first.toLocaleDateString('es-EC', { month: 'long', year: 'numeric' });
+  const a = pickA ?? rStart, b = pickB ?? (pickA ? pickA : rEnd), lo = Math.min(a, b), hi = Math.max(a, b);
+  let html = '<span></span>'.repeat(pad);
+  for (let d = 1; d <= total; d++) {
+    const dt = new Date(y, m, d), t0 = sod(dt), dis = t0 > today ? 'disabled' : '';
+    const cls = t0 === sod(new Date(lo)) ? 'st' : t0 === sod(new Date(hi)) ? 'en' : (t0 > lo && t0 < hi ? 'in' : '');
+    html += `<button type="button" data-t="${t0}" class="${cls}" ${dis}>${d}</button>`;
+  }
+  $('calGrid').innerHTML = html;
+  $('calRng').textContent = `${fmtS(lo)} – ${fmtS(hi)}`;
+}
+$('calBtn').onclick = e => { e.stopPropagation(); const open = $('calPop').hidden; $('calPop').hidden = !open; if (open) { pickA = null; pickB = null; calView = new Date(rEnd); renderCal(); } };
+$('calPrev').onclick = () => { calView = new Date(calView.getFullYear(), calView.getMonth() - 1, 1); renderCal(); };
+$('calNext').onclick = () => { calView = new Date(calView.getFullYear(), calView.getMonth() + 1, 1); renderCal(); };
+$('calGrid').onclick = e => { const b = e.target.closest('button[data-t]'); if (!b) return; const t = +b.dataset.t; if (pickA === null || pickB !== null) { pickA = t; pickB = null; } else { pickB = t; } renderCal(); };
+$('calPre').onclick = e => { const b = e.target.closest('button[data-p]'); if (!b) return; $('calPop').hidden = true; setPreset(+b.dataset.p); };
+$('calOk').onclick = () => { const a = pickA ?? rStart, b = pickB ?? (pickA ? pickA : rEnd); rStart = sod(new Date(Math.min(a, b))); rEnd = eod(new Date(Math.max(a, b))); preset = 0; $('calPop').hidden = true; draw(); };
+document.addEventListener('click', e => { if (!$('calPop').hidden && !e.target.closest('#calWrap')) $('calPop').hidden = true; });
+addEventListener('resize', () => chart(-1)); if (innerWidth < 1000) $('mid').style.gridTemplateColumns = '1fr'; draw();
 </script></main></body></html>
