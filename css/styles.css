@@ -305,6 +305,7 @@ aside.side-nav nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;st
 #gal{margin:22px 0 18px!important;gap:16px!important;padding-top:6px}.thumbs{gap:16px}.thumbs img{width:72px;height:72px}.thumbs button{top:-8px;right:-8px;width:22px;height:22px;box-shadow:0 2px 6px rgba(0,0,0,.25)}[data-opt=galleryLayout]{margin-bottom:6px}
 
 .pf .car{position:relative}.pf .gal-carousel{scrollbar-width:none;gap:10px}.pf .gal-carousel::-webkit-scrollbar{display:none}.pf .gal-carousel img{flex:0 0 100%;aspect-ratio:4/3}.pf .cb{position:absolute;top:calc(50% - 22px);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#1E2340;font-size:1.3rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);display:grid;place-items:center;padding:0 0 3px}.pf .cb:hover{background:#fff;transform:scale(1.08)}.pf .cb.prev{left:8px}.pf .cb.next{right:8px}.pf .dots{display:flex;gap:7px;justify-content:center;margin-top:10px}.pf .dots i{width:8px;height:8px;border-radius:50%;background:var(--pf-color);opacity:.3;cursor:pointer;transition:.2s}.pf .dots i.on{opacity:1;transform:scale(1.2)}
-.tpl-opt{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px}
-.tpl-prev{width:22px;height:32px;border-radius:6px;border:1px solid rgba(0,0,0,.15);flex:none;display:inline-block}
+.tpl-dot{width:46px;height:46px;border-radius:50%;border:2px solid var(--border);cursor:pointer;flex:none;transition:transform .15s,box-shadow .15s,border-color .15s;position:relative}
+.tpl-dot:hover{transform:scale(1.07)}
+.tpl-dot.on{border-color:#fff;box-shadow:0 0 0 3px var(--purple);transform:scale(1.06)}
 .scr .pf{background-attachment:scroll}

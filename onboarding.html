@@ -15,7 +15,7 @@
       <label>Nombre de tu emprendimiento</label><input id="biz">
       <label>WhatsApp (con código de país, ej. 593991234567)</label><input id="wa" inputmode="numeric">
       <label>Tu enlace público</label><input id="slug"><div class="muted" style="font-size:.8rem" id="urlp"></div>
-      <label>Plantilla</label><div class="opts" id="tpls"></div><div class="err" id="e2"></div></div>
+      <label>Plantilla</label><div class="opts" id="tpls" style="gap:12px"></div><div class="err" id="e2"></div></div>
     <div id="s3" style="display:none;text-align:center"><div style="font-size:3.2rem">🎉</div><h1>¡Todo listo!</h1><p class="muted" id="rec"></p><a class="btn" href="bio">Ir al editor de mi página →</a></div>
     <div class="row" style="margin-top:26px" id="nav"><button class="btn ghost" id="back">← Volver</button><span class="spacer"></span><button class="btn" id="next">Siguiente →</button></div>
   </div>
@@ -29,7 +29,7 @@ const prev = () => { const c = JSON.parse(JSON.stringify(page.draft)); c.theme.t
 const draw = () => { $('steps').innerHTML = ['Tus preferencias', 'Personaliza tu página', '¡Listo!'].map((t, i) => `<div class="${i + 1 === step ? 'on' : i + 1 < step ? 'done' : ''}"><b>${i + 1}</b>${t}</div>`).join(''); [1, 2, 3].forEach(i => $('s' + i).style.display = i === step ? 'block' : 'none'); $('nav').style.display = step === 3 ? 'none' : 'flex'; prev(); };
 const cats = () => { $('cats').innerHTML = L.CATS.map(c => `<div class="cat ${sel.has(c[1]) ? 'on' : ''}" data-c="${c[1]}"><span style="font-size:2.2rem">${c[0]}</span>${c[1]}</div>`).join(''); $('oth').style.display = sel.has('Otro') ? 'block' : 'none'; };
 $('cats').onclick = e => { const c = e.target.closest('.cat'); if (!c) return; sel.has(c.dataset.c) ? sel.delete(c.dataset.c) : sel.add(c.dataset.c); cats(); };
-const tplDraw = () => { $('tpls').innerHTML = Object.entries(L.TEMPLATES).map(([k, t]) => `<div class="opt tpl-opt ${k === tpl ? 'on' : ''}" data-k="${k}"><span class="tpl-prev" style="background:${t.img ? `${t.bg} url(${t.img}) center/cover` : t.bg}"></span>${t.name}</div>`).join(''); };
+const tplDraw = () => { $('tpls').innerHTML = Object.entries(L.TEMPLATES).map(([k, t]) => `<div class="tpl-dot ${k === tpl ? 'on' : ''}" data-k="${k}" title="${t.name}" aria-label="${t.name}" style="background:${t.img ? `${t.bg} url(${t.img}) center/cover` : t.bg}"></div>`).join(''); };
 $('tpls').onclick = e => { const tk = e.target.closest('[data-k]'); if (tk) { tpl = tk.dataset.k; tplDraw(); prev(); } };
 $('biz').value = u.id === 'u1' ? page.draft.name : ''; $('biz').oninput = prev; $('wa').value = page.draft.whatsapp; $('slug').value = page.slug;
 const up = () => $('urlp').textContent = L.publicUrl(L.slugify($('slug').value)); $('slug').oninput = up; up();

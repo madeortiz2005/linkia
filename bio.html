@@ -7,8 +7,8 @@
 <div class="editor">
 <div class="cfg">
   <details open><summary>Diseño y apariencia</summary>
-    <label>Plantilla</label><div class="opts" id="tpl"></div>
-    <label>Paleta de colores (botones)</label><div class="swatches" id="pal"></div>
+    <label>Plantilla</label><div class="opts" id="tpl" style="gap:12px"></div>
+    <label>Paleta de colores (botones)</label><div class="row" style="gap:10px;align-items:center"><div class="swatches" id="pal" style="flex-wrap:wrap"></div><input type="color" id="cc" title="Elegir color personalizado" style="width:44px;height:36px;padding:2px;cursor:pointer;flex:none"></div>
     <label>Tipografía</label><select data-bind="theme.font" id="font"></select>
     <label>Forma de los botones</label><div class="opts" data-opt="theme.radius"><div class="opt" data-v="round">Redondeados</div><div class="opt" data-v="square">Cuadrados</div></div>
     <label>Sombra</label><div class="opts" data-opt="theme.shadow"><div class="opt" data-v="on">Con sombra</div><div class="opt" data-v="off">Sin sombra</div></div>
@@ -40,8 +40,9 @@ const same = () => JSON.stringify(c) === JSON.stringify(pg.published);
 function change() { L.savePage(u.id, { draft: c }); paint(); }
 function paint() {
   $('pv').innerHTML = L.renderProfile(c, ps); $('st').style.display = same() ? 'none' : 'inline-block'; $('shl').textContent = c.spacerH;
-  $('tpl').innerHTML = Object.entries(L.TEMPLATES).map(([k, t]) => `<div class="opt tpl-opt ${c.theme.template === k ? 'on' : ''}" data-k="${k}"><span class="tpl-prev" style="background:${t.img ? `${t.bg} url(${t.img}) center/cover` : t.bg}"></span>${t.name}</div>`).join('');
-  $('pal').innerHTML = L.PALETTE.map(x => `<div class="swatch ${c.theme.color.toLowerCase() === x.toLowerCase() ? 'on' : ''}" data-c="${x}" style="background:${x}"></div>`).join('') + `<input type="color" value="${c.theme.color}" id="cc" style="width:44px">`;
+  $('tpl').innerHTML = Object.entries(L.TEMPLATES).map(([k, t]) => `<div class="tpl-dot ${c.theme.template === k ? 'on' : ''}" data-k="${k}" title="${t.name}" aria-label="${t.name}" style="background:${t.img ? `${t.bg} url(${t.img}) center/cover` : t.bg}"></div>`).join('');
+  $('pal').innerHTML = L.PALETTE.map(x => `<div class="swatch ${c.theme.color.toLowerCase() === x.toLowerCase() ? 'on' : ''}" data-c="${x}" style="background:${x}"></div>`).join('');
+  if (document.activeElement !== $('cc')) $('cc').value = c.theme.color;
   document.querySelectorAll('[data-opt]').forEach(g => g.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', get(g.dataset.opt) === o.dataset.v)));
 }
 const GRIP = '<svg width="14" height="20" viewBox="0 0 14 20"><g fill="currentColor"><circle cx="4" cy="4" r="1.8"/><circle cx="10" cy="4" r="1.8"/><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="4" cy="16" r="1.8"/><circle cx="10" cy="16" r="1.8"/></g></svg>';
@@ -72,6 +73,7 @@ document.addEventListener('input', e => { const t = e.target, b = t.dataset.bind
   if (t.dataset.v) { c.videos[t.dataset.v] = t.value; change(); }
   if (t.id === 'cc') { c.theme.color = t.value; change(); } });
 document.addEventListener('change', e => { const t = e.target;
+  if (t.id === 'cc') { c.theme.color = t.value; change(); }
   if (t.dataset.bv) { c.blocks[t.dataset.bv].visible = t.checked; change(); }
   if (t.dataset.img && t.files[0]) L.readImg(t.files[0], t.dataset.img === 'theme.bgImage' ? 1000 : 700, d => { set(t.dataset.img, d); change(); });
   if (t.id === 'galf') [...t.files].forEach(f => L.readImg(f, 600, d => { c.gallery.push(d); change(); lists(); }));
