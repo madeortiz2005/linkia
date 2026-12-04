@@ -204,7 +204,7 @@ h1,h2,h3{font-weight:700}
 .nav .btn.out{background:transparent;border-color:#fff;color:#fff}
 .hero{background:radial-gradient(circle at 85% 20%,#e1d6fb 0,transparent 45%),radial-gradient(circle at 10% 90%,#e9defb 0,transparent 40%),#F4F0FF;color:var(--navy);padding:60px 5vw 40px;position:relative;overflow:hidden}
 .hero h1{font-size:clamp(2.2rem,4.8vw,3.6rem);color:var(--navy);font-weight:800}
-.hero h1 em{color:#e11d48;text-decoration:underline;text-decoration-color:var(--lav);text-underline-offset:10px;text-decoration-thickness:3px}
+.hero h1 em{color:var(--purple);text-decoration:underline;text-decoration-color:var(--lav);text-underline-offset:10px;text-decoration-thickness:3px}
 .hero p{color:#3a3d5c}
 .pill{display:inline-flex;gap:8px;background:var(--purple);color:#fff;padding:7px 16px;border-radius:12px;font-size:.85rem;font-weight:500}
 .hero .btn.big{padding:14px 30px;font-size:1.05rem}
