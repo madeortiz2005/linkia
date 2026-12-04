@@ -24,7 +24,17 @@ const L = {};
   L.PALETTE = ['#7E55D9', '#9879D9', '#D996A7', '#1E2340', '#2e9d6a'];
   L.FONTS = { 'Moderna': "'Segoe UI',Inter,Arial,sans-serif", 'Elegante': "Georgia,'Times New Roman',serif", 'Redondeada': "'Trebuchet MS',Verdana,sans-serif", 'Bootzy': "'Bootzy','Segoe UI',sans-serif", 'Técnica': "'Consolas','Courier New',monospace" };
   L.ICONS = { '🔗': 'Enlace', '🛍️': 'Tienda', '📍': 'Ubicación', '📞': 'Llamar', '🎂': 'Pedidos', '📖': 'Catálogo', '⭐': 'Destacado', '🎁': 'Ofertas' };
-  L.NETS = { instagram: 'IG', facebook: 'FB', tiktok: 'TT', youtube: 'YT', whatsapp: 'WA', x: 'X', linkedin: 'in' };
+  const svg = (b, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}>${b}</svg>`;
+  L.NET_NAMES = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', whatsapp: 'WhatsApp', x: 'X', linkedin: 'LinkedIn' };
+  L.NETS = {
+    instagram: svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>', 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'),
+    facebook: svg('<path fill="currentColor" d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/>'),
+    tiktok: svg('<path fill="currentColor" d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.02-.07z"/>'),
+    youtube: svg('<path fill="currentColor" d="M21.58 7.19a2.75 2.75 0 00-1.94-1.95C17.93 4.75 12 4.75 12 4.75s-5.93 0-7.64.49A2.75 2.75 0 002.42 7.2 28.9 28.9 0 002 12a28.9 28.9 0 00.42 4.81 2.75 2.75 0 001.94 1.95c1.71.49 7.64.49 7.64.49s5.93 0 7.64-.49a2.75 2.75 0 001.94-1.95A28.9 28.9 0 0022 12a28.9 28.9 0 00-.42-4.81zM10 15.1V8.9L15.4 12 10 15.1z"/>'),
+    whatsapp: svg('<path fill="currentColor" d="M12.04 2a9.94 9.94 0 00-8.57 14.94L2 22l5.2-1.36A9.94 9.94 0 1012.04 2zm5.77 14.06c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-3s.75-2.12 1.02-2.41c.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.14.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.29.4-.24.67-.15.27.1 1.73.82 2.03.96.3.15.49.22.57.34.07.13.07.72-.17 1.4z"/>'),
+    x: svg('<path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.21-6.81-5.96 6.81H1.69l7.73-8.84L1.25 2.25h6.82l4.71 6.23 5.46-6.23zm-1.16 17.52h1.83L7.08 4.13H5.11l11.97 15.64z"/>'),
+    linkedin: svg('<path fill="currentColor" d="M6.94 8.5H3.56V19.5h3.38V8.5zM5.25 3.5a1.96 1.96 0 100 3.92 1.96 1.96 0 000-3.92zM20.44 13.02c0-3.03-1.62-4.77-4.24-4.77-1.95 0-2.83 1.07-3.32 1.83V8.5H9.5c.04.99 0 11 0 11h3.38v-6.14c0-.33.02-.66.12-.9.26-.66.86-1.34 1.86-1.34 1.31 0 1.84 1 1.84 2.47V19.5h3.74v-6.48z"/>')
+  };
   L.CATS = [['💻', 'Tecnología y Digital', 'noche'], ['👗', 'Moda y Accesorios', 'cuarzo'], ['💄', 'Belleza y Cuidado Personal', 'lavanda'], ['🏡', 'Hogar y Decoración', 'clasica'], ['🧸', 'Entretenimiento y Juguetes', 'lavanda'], ['✨', 'Otro', 'clasica']];
 
   L.defaultContent = (name) => ({
