@@ -98,9 +98,10 @@ $('font').innerHTML = Object.keys(L.FONTS).map(f => `<option>${f}</option>`).joi
 $('wac').innerHTML = L.COUNTRIES.map(([k, n]) => `<option value="${k}">${n.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim()} (+${k})</option>`).join('');
 const waStr = String(c.whatsapp || '').replace(/\D/g, '');
 const waMatch = [...L.COUNTRIES].sort((a, b) => b[0].length - a[0].length).find(([k]) => waStr.startsWith(k));
+const fmtWa = s => { const d = String(s || '').replace(/\D/g, ''); return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 9), d.slice(9)].filter(Boolean).join(' '); };
 $('wac').value = waMatch ? waMatch[0] : '593';
-$('wan').value = waMatch ? waStr.slice(waMatch[0].length) : waStr;
-const syncWa = () => { const n = $('wan').value.replace(/\D/g, ''); c.whatsapp = n ? ($('wac').value + n) : ''; change(); };
+$('wan').value = fmtWa(waMatch ? waStr.slice(waMatch[0].length) : waStr);
+const syncWa = () => { const n = $('wan').value.replace(/\D/g, ''); $('wan').value = fmtWa(n); c.whatsapp = n ? ($('wac').value + n) : ''; change(); };
 $('wac').onchange = syncWa; $('wan').oninput = syncWa;
 document.querySelectorAll('[data-bind]').forEach(i => i.value = get(i.dataset.bind));
 $('pub').onclick = () => { L.savePage(u.id, { draft: c, published: JSON.parse(JSON.stringify(c)) }); pg.published = JSON.parse(JSON.stringify(c)); paint(); L.toast('¡Cambios publicados! 🎉'); };
