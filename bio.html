@@ -112,5 +112,8 @@ $('cpsv').onpointerup = $('cpsv').onpointercancel = () => { cpDrag = false; };
 $('cph').oninput = e => { ch = +e.target.value; drawCp(); c.theme.color = hsvHex(ch, cs, cv); change(); };
 $('cpx').oninput = e => { const v = e.target.value.trim(); if (/^#[0-9a-fA-F]{6}$/.test(v)) { [ch, cs, cv] = rgbHsv(...hexRgb(v)); $('cph').value = ch; drawCp(); c.theme.color = v.toLowerCase(); change(); } };
 document.addEventListener('click', e => { if (!$('cpp').hidden && !e.target.closest('#cpw')) $('cpp').hidden = true; });
+document.querySelectorAll('.cfg details').forEach(d => d.addEventListener('toggle', () => {
+  if (d.open) document.querySelectorAll('.cfg details[open]').forEach(o => { if (o !== d) o.open = false; });
+}));
 L.bindProfile($('pv'), false); lists(); paint();
 </script></main></body></html>
