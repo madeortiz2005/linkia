@@ -2,11 +2,11 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Recuperar contraseña – LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><div class="auth">
-<div class="side"><a class="logo" href="index.html" style="font-size:2rem">Linkia</a><h2 style="margin-top:30px">Recupera el acceso</h2><p style="color:#d6d7ea">Te enviaremos un enlace para crear una nueva contraseña.</p></div>
+<div class="side"><a class="logo" href="/" style="font-size:2rem">Linkia</a><h2 style="margin-top:30px">Recupera el acceso</h2><p style="color:#d6d7ea">Te enviaremos un enlace para crear una nueva contraseña.</p></div>
 <div class="main">
 <form id="f" novalidate><h1>¿Olvidaste tu contraseña?</h1><p class="muted">Ingresa tu correo y te enviaremos un enlace de recuperación.</p>
   <label>Correo electrónico</label><input id="e" type="email"><div class="err" id="err"></div>
-  <button class="btn block" id="sub">Enviar enlace</button><p style="text-align:center"><a href="login.html">← Volver a iniciar sesión</a></p></form>
+  <button class="btn block" id="sub">Enviar enlace</button><p style="text-align:center"><a href="login">← Volver a iniciar sesión</a></p></form>
 <div class="panel" id="ok" style="display:none;text-align:center"><div style="font-size:3rem">📨</div><h1>Revisa tu correo</h1>
   <p class="muted">Si el correo existe, enviamos un enlace válido por 1 hora.</p>
   <div class="hint" id="demohint">Modo demostración: no se envían correos reales. Usa este botón para abrir el enlace.</div>
@@ -20,6 +20,6 @@ $('f').onsubmit = async e => { e.preventDefault(); if (!/^\S+@\S+\.\S+$/.test($(
   const r = await L.requestReset($('e').value);
   $('sub').disabled = false; $('sub').textContent = 'Enviar enlace';
   if (r.err) return $('err').textContent = r.err;
-  if (r.token) $('lnk').href = 'nueva-clave.html?t=' + r.token; else { $('lnk').style.display = 'none'; $('demohint').style.display = 'none'; }
+  if (r.token) $('lnk').href = 'nueva-clave?t=' + r.token; else { $('lnk').style.display = 'none'; $('demohint').style.display = 'none'; }
   $('f').style.display = 'none'; $('ok').style.display = 'block'; };
 </script></body></html>

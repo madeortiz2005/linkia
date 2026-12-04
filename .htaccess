@@ -1,0 +1,19 @@
+Options -MultiViews
+RewriteEngine On
+
+# Redirigir /index.html -> /
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+
+# Redirigir /pagina.html -> /pagina
+RewriteCond %{THE_REQUEST} \s/+([^.\s?]+)\.html[\s?] [NC]
+RewriteRule ^([^.]+)\.html$ /$1 [R=301,L]
+
+# Perfil publico corto: /u/mi-negocio -> perfil.html?u=mi-negocio
+RewriteRule ^u/([a-zA-Z0-9_-]+)/?$ perfil.html?u=$1 [L,QSA]
+
+# Servir /pagina -> pagina.html internamente
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([^/]+)/?$ $1.html [L,QSA]

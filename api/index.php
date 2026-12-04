@@ -34,7 +34,7 @@ function validPass($p) { return strlen($p) >= 8 && preg_match('/[A-Z]/', $p) && 
 require_once __DIR__ . '/mailer.php';
 function sendVerifyMail($to, $nombre, $token) {
   global $C;
-  $url = rtrim($C['base_url'], '/') . '/verificar.html?t=' . $token;
+  $url = rtrim($C['base_url'], '/') . '/verificar?t=' . $token;
   $txt = "Hola $nombre,\n\nGracias por registrarte en Linkia.\nActiva tu cuenta abriendo este enlace:\n$url\n\nSi no creaste esta cuenta, puedes ignorar este mensaje.";
   $html = linkia_mail_html(
     'Activa tu cuenta de Linkia',
@@ -48,7 +48,7 @@ function sendVerifyMail($to, $nombre, $token) {
 }
 function sendResetMail($to, $nombre, $token) {
   global $C;
-  $url = rtrim($C['base_url'], '/') . '/nueva-clave.html?t=' . $token;
+  $url = rtrim($C['base_url'], '/') . '/nueva-clave?t=' . $token;
   $txt = "Hola $nombre,\n\nRecibimos una solicitud para restablecer tu contraseña de Linkia.\nCrea una nueva contraseña aquí (válido por 1 hora):\n$url\n\nSi no fuiste tú, ignora este correo.";
   $html = linkia_mail_html(
     'Restablecer contraseña',

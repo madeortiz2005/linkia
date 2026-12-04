@@ -71,7 +71,7 @@ const L = {};
 
   // ---- Capa de servidor (PHP + MySQL en api/index.php) ----
   // localStorage solo actua como cache de trabajo del usuario con sesion; la fuente de verdad es MySQL.
-  const API = 'api/index.php';
+  const API = (location.protocol.startsWith('http') ? '/' : '') + 'api/index.php';
   const emptyDb = () => ({ users: [], pages: {}, products: [], events: [], resets: [], qr: {} });
   const call = async (a, data, qs, keepalive) => {
     try {
@@ -104,9 +104,9 @@ const L = {};
   // ---- Auth ----
   L.cur = () => { const id = localStorage.getItem(SK); return id ? L.db().users.find(u => u.id === id) : null; };
   L.require = () => {
-    const u = L.cur(); if (!u) { location.href = 'login.html'; throw new Error('auth'); }
+    const u = L.cur(); if (!u) { location.href = 'login'; throw new Error('auth'); }
     call('me').then(r => { // valida la sesion y refresca estadisticas
-      if (r.auth === false) { L.reset(); location.href = 'login.html'; }
+      if (r.auth === false) { L.reset(); location.href = 'login'; }
       else if (r.state) { const d = L.db(); d.events = r.state.events; localStorage.setItem(K, JSON.stringify(d)); }
     });
     return u;
@@ -116,7 +116,7 @@ const L = {};
     if (r.err) return { err: r.err, unverified: !!r.unverified };
     L.hydrate(r.state); return { user: r.state.user };
   };
-  L.logout = async () => { if (timer) { clearTimeout(timer); await push(false); } await call('logout', {}); L.reset(); location.href = 'index.html'; };
+  L.logout = async () => { if (timer) { clearTimeout(timer); await push(false); } await call('logout', {}); L.reset(); location.href = '/'; };
   L.register = async ({ nombres, apellidos, email, pass }) => {
     const r = await call('register', { nombres, apellidos, email, pass });
     return r.err ? { err: r.err } : { token: r.token || '' };
@@ -142,7 +142,7 @@ const L = {};
   L.events = uid => L.db().events;
   L.device = () => innerWidth < 700 ? 'movil' : innerWidth < 1100 ? 'tablet' : 'escritorio';
   L.trackSlug = ''; L.track = (type, ref) => { if (L.trackSlug) call('track', { slug: L.trackSlug, type, dev: L.device(), ref: ref || '' }); };
-  L.publicUrl = slug => location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/, '') + 'perfil.html?u=' + slug;
+  L.publicUrl = slug => location.protocol.startsWith('http') ? location.origin + '/u/' + slug : location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/, '') + 'perfil.html?u=' + slug;
   L.wa = (num, text) => 'https://wa.me/' + String(num || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
   L.readImg = (file, max, cb) => {
     const fr = new FileReader();

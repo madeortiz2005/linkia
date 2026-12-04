@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="img/isotipo.png"><title>LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
+<link rel="icon" type="image/png" href="/img/isotipo.png"><title>LINKIA</title><link rel="stylesheet" href="/css/styles.css"></head>
 <body style="background:#ddd"><div class="pubpage" id="root"></div>
-<script src="js/store.js"></script><script src="js/profile.js"></script>
+<script src="/js/store.js"></script><script src="/js/profile.js"></script>
 <script>
 (async () => {
-const q = new URLSearchParams(location.search), p = await L.pageBySlug(q.get('u') || ''), root = document.getElementById('root');
+const q = new URLSearchParams(location.search), m = location.pathname.match(/\/u\/([^\/?#]+)/), slug = q.get('u') || (m ? decodeURIComponent(m[1]) : '');
+const p = await L.pageBySlug(slug), root = document.getElementById('root');
 if (!p || !p.published) root.innerHTML = '<div style="padding:60px 24px;text-align:center;font-family:sans-serif;background:#fff;min-height:100vh"><h2>Página no disponible</h2><p>Este perfil no existe o aún no fue publicado.</p></div>';
 else {
   document.title = p.published.name + ' – LINKIA';

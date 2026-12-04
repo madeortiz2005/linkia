@@ -19,7 +19,8 @@ L.renderProfile = (c, products, o = {}) => {
     video: () => c.videos.length ? `<div class="bk"><h3>Videos</h3>${c.videos.map(u => yt(u) ? `<iframe src="https://www.youtube.com/embed/${yt(u)}" allowfullscreen loading="lazy"></iframe>` : `<a class="lk" href="${E(u)}" target="_blank">▶ Ver publicación</a>`).join('')}</div>` : '',
     spacer: () => `<div style="height:${+c.spacerH || 30}px"></div>`
   };
-  return `<div class="pf ${o.cls || ''}" data-font="${th.font}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type]() : '').join('')}<a class="wm" href="${o.home || 'index.html'}" target="_blank" rel="noopener"><img src="${o.base || ''}img/isotipo.png" alt="">Creado con <b>Linkia</b></a></div>`;
+  const rootBase = location.protocol.startsWith('http') ? '/' : '';
+  return `<div class="pf ${o.cls || ''}" data-font="${th.font}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type]() : '').join('')}<a class="wm" href="${o.home || (rootBase || 'index.html')}" target="_blank" rel="noopener"><img src="${o.base || rootBase}img/isotipo.png" alt="">Creado con <b>Linkia</b></a></div>`;
 };
 L.bindProfile = (el, track) => el.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a && track) L.track(a.dataset.track, a.dataset.ref); });
 

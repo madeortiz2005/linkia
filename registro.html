@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Registro – LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><div class="auth">
-<div class="side"><a class="logo" href="index.html" style="font-size:2rem">Linkia</a><h2 style="margin-top:30px">Crea tu cuenta gratis</h2><p style="color:#d6d7ea">Publica tu Link in Bio, tu catálogo y empieza a recibir pedidos por WhatsApp.</p></div>
+<div class="side"><a class="logo" href="/" style="font-size:2rem">Linkia</a><h2 style="margin-top:30px">Crea tu cuenta gratis</h2><p style="color:#d6d7ea">Publica tu Link in Bio, tu catálogo y empieza a recibir pedidos por WhatsApp.</p></div>
 <div class="main">
 <form id="f" novalidate>
   <h1>Registrarse</h1><p class="muted">Completa tus datos para comenzar.</p>
@@ -14,7 +14,7 @@
   <label style="font-weight:400;display:flex;gap:8px;align-items:flex-start;margin-top:16px"><input type="checkbox" id="t"> <span>Acepto los <a href="#" onclick="alert('Términos y condiciones de LINKIA (demostración).');return false">términos y condiciones</a> y la política de privacidad.</span></label>
   <div class="err" id="err"></div>
   <button class="btn block" id="sub" style="margin-top:10px">Crear cuenta</button>
-  <p style="text-align:center">¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+  <p style="text-align:center">¿Ya tienes cuenta? <a href="login">Inicia sesión</a></p>
 </form>
 <div class="panel" id="ok" style="display:none;text-align:center">
   <div style="font-size:3rem">✉️</div><h1>Verifica tu correo</h1>
@@ -41,14 +41,14 @@ $('f').onsubmit = async e => {
   $('sub').disabled = false; $('sub').textContent = 'Crear cuenta';
   if (r.err) return err(r.err);
   $('f').style.display = 'none'; $('ok').style.display = 'block'; $('em').textContent = $('e').value;
-  if (r.token) $('act').href = 'verificar.html?t=' + r.token; else { $('act').style.display = 'none'; $('demohint').style.display = 'none'; }
+  if (r.token) $('act').href = 'verificar?t=' + r.token; else { $('act').style.display = 'none'; $('demohint').style.display = 'none'; }
 };
 $('res').onclick = async () => {
   $('res').disabled = true; $('rmsg').textContent = 'Reenviando…';
   const r = await L.resend($('e').value);
   $('res').disabled = false;
   if (r.err) { $('rmsg').textContent = r.err; return; }
-  if (r.token) $('act').href = 'verificar.html?t=' + r.token;
+  if (r.token) $('act').href = 'verificar?t=' + r.token;
   $('rmsg').textContent = 'Correo reenviado ✔ Revisa tu bandeja o spam.';
 };
 </script></body></html>

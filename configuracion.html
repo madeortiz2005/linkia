@@ -54,6 +54,6 @@ $('sc').onclick = async () => { const e = m => $('ce').textContent = m;
 const paintTheme = () => document.querySelectorAll('#th .opt').forEach(o => o.classList.toggle('on', o.dataset.v === u.theme));
 paintTheme(); $('th').onclick = e => { const v = e.target.dataset.v; if (!v) return; L.updateUser(u.id, { theme: v }); u = L.cur(); L.applyTheme(); paintTheme(); };
 document.querySelectorAll('[data-n]').forEach(c => { c.checked = !!u.notif[c.dataset.n]; c.onchange = () => { u.notif[c.dataset.n] = c.checked; L.updateUser(u.id, { notif: u.notif }); L.toast('Preferencia guardada'); }; });
-$('rs').onclick = () => { if (confirm('Se borrarán todos los datos locales y se restaurará la demo. ¿Continuar?')) { L.reset(); location.href = 'login.html'; } };
+$('rs').onclick = () => { if (confirm('Se borrarán todos los datos locales y se restaurará la demo. ¿Continuar?')) { L.reset(); location.href = 'login'; } };
 $('lo2').onclick = L.logout; if (location.hash === '#soporte') document.querySelector('[data-t=soporte]').click();
 </script></main></body></html>
