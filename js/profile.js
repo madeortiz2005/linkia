@@ -6,7 +6,15 @@ L.renderProfile = (c, products, o = {}) => {
   const bg = th.bgImage ? `url(${th.bgImage})` : (t.img ? `${t.bg} url(${o.base || rootBase}${t.img})` : t.bg);
   const style = `--pf-font:${L.FONTS[th.font] || L.FONTS.Moderna};--pf-text:${t.text};--pf-bg:${bg};--pf-card:${t.card};--pf-color:${th.color};--pf-rad:${rad};--pf-sh:${sh}`;
   const E = L.esc, ini = E((c.name || '?').trim()[0] || '?').toUpperCase();
-  const yt = u => { const m = /(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/.exec(u); return m ? m[1] : null; };
+  const embed = u => {
+    let m = /(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/.exec(u);
+    if (m) return `<iframe class="${/shorts\//.test(u) ? 'vid-vert' : ''}" src="https://www.youtube.com/embed/${m[1]}" allowfullscreen loading="lazy"></iframe>`;
+    m = /tiktok\.com\/@[^/]+\/(?:video|photo)\/(\d+)/i.exec(u);
+    if (m) return `<iframe class="vid-vert" src="https://www.tiktok.com/embed/v2/${m[1]}" allowfullscreen loading="lazy"></iframe>`;
+    m = /instagram\.com\/(?:p|reel|reels|tv)\/([\w-]+)/i.exec(u);
+    if (m) return `<iframe class="vid-ig" src="https://www.instagram.com/p/${m[1]}/embed" allowfullscreen loading="lazy"></iframe>`;
+    return `<a class="lk" href="${E(u)}" target="_blank" rel="noopener">▶ Ver publicación</a>`;
+  };
   const R = {
     banner: () => `<div class="ban" style="${c.banner ? `background-image:url(${c.banner})` : ''}"><div class="lg" style="${c.logo ? `background-image:url(${c.logo})` : ''}">${c.logo ? '' : ini}</div></div><div class="nm"><h2>${E(c.name)}</h2><p>${E(c.tagline)}</p></div>`,
     links: () => c.links.length ? `<div class="bk">${c.links.map(l => `<a class="lk" href="${E(l.url)}" target="_blank" rel="noopener" data-track="clic" data-ref="${E(l.title)}">${l.icon ? l.icon + ' ' : ''}${E(l.title)}</a>`).join('')}</div>` : '',
@@ -16,7 +24,7 @@ L.renderProfile = (c, products, o = {}) => {
     gallery: () => { if (!c.gallery.length) return ''; const imgs = c.gallery.map(g => `<img src="${g}" alt="">`).join(''); const ly = c.galleryLayout || 'grid';
       if (ly === 'carousel') return `<div class="bk"><h3>Galería</h3><div class="car"><div class="gal gal-carousel">${imgs}</div>${c.gallery.length > 1 ? `<button type="button" class="cb prev" data-car="prev" aria-label="Anterior">‹</button><button type="button" class="cb next" data-car="next" aria-label="Siguiente">›</button><div class="dots">${c.gallery.map((_, i) => `<i class="${i ? '' : 'on'}" data-dot="${i}"></i>`).join('')}</div>` : ''}</div></div>`;
       return `<div class="bk"><h3>Galería</h3><div class="gal gal-${ly}">${imgs}</div></div>`; },
-    video: () => { const vs = c.videos.filter(u => String(u || '').trim()); return vs.length ? `<div class="bk"><h3>Videos</h3>${vs.map(u => yt(u) ? `<iframe src="https://www.youtube.com/embed/${yt(u)}" allowfullscreen loading="lazy"></iframe>` : `<a class="lk" href="${E(u)}" target="_blank" rel="noopener">▶ Ver publicación</a>`).join('')}</div>` : ''; },
+    video: () => { const vs = c.videos.filter(u => String(u || '').trim()); return vs.length ? `<div class="bk"><h3>Videos</h3>${vs.map(embed).join('')}</div>` : ''; },
     spacer: () => `<div style="height:${+c.spacerH || 30}px"></div>`
   };
   return `<div class="pf ${o.cls || ''}" data-font="${th.font}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type]() : '').join('')}<a class="wm" href="${o.home || (rootBase || 'index.html')}" target="_blank" rel="noopener"><img src="${o.base || rootBase}img/isotipo.png" alt="">Creado con <b>Linkia</b></a></div>`;
