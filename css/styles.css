@@ -327,3 +327,4 @@ aside.side-nav nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;st
 .cp-lbl{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.4px}
 .cp-foot input{flex:1;min-width:0;padding:6px 8px;font-size:.82rem;font-family:Consolas,monospace;border-radius:10px;text-transform:uppercase}
 .cp-foot .btn{padding:6px 12px;font-size:.78rem}
+.blk-sp .sw input:checked+span{background:#38bdf8}
