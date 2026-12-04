@@ -22,7 +22,7 @@ const L = {};
     marmol: { name: 'Mármol', bg: '#1F2430', img: 'img/tpl-marmol.jpg', text: '#ffffff', card: 'rgba(255,255,255,.10)' }
   };
   L.PALETTE = ['#7E55D9', '#9879D9', '#D996A7', '#1E2340', '#2e9d6a'];
-  L.FONTS = { 'Moderna': "'Segoe UI',Inter,Arial,sans-serif", 'Elegante': "Georgia,'Times New Roman',serif", 'Redondeada': "'Trebuchet MS',Verdana,sans-serif", 'Bootzy': "'Bootzy','Segoe UI',sans-serif", 'Técnica': "'Consolas','Courier New',monospace" };
+  L.FONTS = { 'Moderna': "'Segoe UI',Inter,Arial,sans-serif", 'Elegante': "Georgia,'Times New Roman',serif", 'Redondeada': "'Trebuchet MS',Verdana,sans-serif", 'Bootzy': "'Bootzy','Segoe UI',sans-serif", 'Stabilo': "'Stabilo','Segoe UI',sans-serif", 'Vilone': "'Vilone','Segoe UI',sans-serif", 'Técnica': "'Consolas','Courier New',monospace" };
   L.ICONS = { '🔗': 'Enlace', '🛍️': 'Tienda', '📍': 'Ubicación', '📞': 'Llamar', '🎂': 'Pedidos', '📖': 'Catálogo', '⭐': 'Destacado', '🎁': 'Ofertas' };
   const svg = (b, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}>${b}</svg>`;
   L.NET_NAMES = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', whatsapp: 'WhatsApp', x: 'X', linkedin: 'LinkedIn' };

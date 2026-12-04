@@ -1,4 +1,6 @@
 ﻿@font-face{font-family:'Bootzy';src:url('../fonts/BootzyTM.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Stabilo';src:url('../fonts/Stabilo_Light.otf') format('opentype');font-display:swap}
+@font-face{font-family:'Vilone';src:url('../fonts/Vilone.ttf') format('truetype');font-display:swap}
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 /* ===== LINKIA – estilos globales ===== */
 :root{
@@ -298,7 +300,7 @@ aside.side-nav nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;st
 
 .blk b{font-weight:500;font-size:.92rem}
 
-.pf[data-font=Bootzy] :not(.wm):not(.wm *){font-weight:400!important;font-synthesis:none}.pf[data-font=Bootzy]{font-synthesis:none}
+.pf[data-font=Bootzy] :not(.wm):not(.wm *),.pf[data-font=Stabilo] :not(.wm):not(.wm *),.pf[data-font=Vilone] :not(.wm):not(.wm *){font-weight:400!important;font-synthesis:none}.pf[data-font=Bootzy],.pf[data-font=Stabilo],.pf[data-font=Vilone]{font-synthesis:none}
 
 .pf .gal-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;scrollbar-width:thin}.pf .gal-carousel img{flex:0 0 82%;aspect-ratio:4/3;scroll-snap-align:center;border-radius:var(--pf-rad)}.pf .gal-vertical{display:flex;flex-direction:column;gap:12px}.pf .gal-vertical img{width:100%;aspect-ratio:auto;border-radius:var(--pf-rad);box-shadow:var(--pf-sh)}
 
