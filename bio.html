@@ -95,7 +95,7 @@ $('adds').onclick = () => { c.socials.push({ net: 'instagram', url: 'https://' }
 $('addv').onclick = () => { c.videos.push(''); change(); lists(); };
 $('addsp').onclick = () => { c.blocks.push({ type: 'spacer', visible: true, h: +c.spacerH || 30 }); change(); lists(); L.toast('Espaciador agregado ✔'); };
 $('font').innerHTML = Object.keys(L.FONTS).map(f => `<option>${f}</option>`).join('');
-$('wac').innerHTML = L.COUNTRIES.map(([k, n]) => `<option value="${k}">${n} (+${k})</option>`).join('');
+$('wac').innerHTML = L.COUNTRIES.map(([k, n]) => `<option value="${k}">${n.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim()} (+${k})</option>`).join('');
 const waStr = String(c.whatsapp || '').replace(/\D/g, '');
 const waMatch = [...L.COUNTRIES].sort((a, b) => b[0].length - a[0].length).find(([k]) => waStr.startsWith(k));
 $('wac').value = waMatch ? waMatch[0] : '593';
