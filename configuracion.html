@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Configuración – LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><main>
@@ -47,11 +47,10 @@ $('sp').onclick = () => { const em = $('e').value.trim().toLowerCase();
   if (L.db().users.some(x => x.email === em && x.id !== u.id)) return $('pe').textContent = 'Ese correo ya está en uso.';
   L.updateUser(u.id, { nombres: $('n').value.trim(), apellidos: $('a').value.trim(), email: em }); L.toast('Perfil actualizado ✔'); setTimeout(() => location.reload(), 600); };
 L.bindPassword($('c1'), document.querySelector('.meter'), $('rules'));
-$('sc').onclick = () => { const e = m => $('ce').textContent = m;
-  if (!L.checkPass(u, $('c0').value)) return e('La contraseña actual es incorrecta.');
+$('sc').onclick = async () => { const e = m => $('ce').textContent = m;
   if (L.pw($('c1').value).score < 4) return e('La nueva contraseña no cumple los requisitos.');
   if ($('c1').value !== $('c2').value) return e('Las contraseñas no coinciden.');
-  L.setPass(u.id, $('c1').value); e(''); ['c0', 'c1', 'c2'].forEach(i => $(i).value = ''); L.toast('Contraseña actualizada ✔'); };
+  const rr = await L.changePass($('c0').value, $('c1').value); if (rr.err) return e(rr.err); e(''); ['c0', 'c1', 'c2'].forEach(i => $(i).value = ''); L.toast('Contraseña actualizada ✔'); };
 const paintTheme = () => document.querySelectorAll('#th .opt').forEach(o => o.classList.toggle('on', o.dataset.v === u.theme));
 paintTheme(); $('th').onclick = e => { const v = e.target.dataset.v; if (!v) return; L.updateUser(u.id, { theme: v }); u = L.cur(); L.applyTheme(); paintTheme(); };
 document.querySelectorAll('[data-n]').forEach(c => { c.checked = !!u.notif[c.dataset.n]; c.onchange = () => { u.notif[c.dataset.n] = c.checked; L.updateUser(u.id, { notif: u.notif }); L.toast('Preferencia guardada'); }; });

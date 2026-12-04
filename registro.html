@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Registro – LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><div class="auth">
@@ -27,16 +27,16 @@
 <script>
 const $ = id => document.getElementById(id);
 L.bindPassword($('p'), document.querySelector('.meter'), $('rules'));
-$('f').onsubmit = e => {
+$('f').onsubmit = async e => {
   e.preventDefault(); const err = m => { $('err').textContent = m; };
   if (!$('n').value.trim() || !$('a').value.trim()) return err('Ingresa tus nombres y apellidos.');
   if (!/^\S+@\S+\.\S+$/.test($('e').value)) return err('Ingresa un correo válido.');
   if (L.pw($('p').value).score < 4) return err('La contraseña no cumple todos los requisitos de seguridad.');
   if ($('p').value !== $('p2').value) return err('Las contraseñas no coinciden.');
   if (!$('t').checked) return err('Debes aceptar los términos y condiciones.');
-  const r = L.register({ nombres: $('n').value.trim(), apellidos: $('a').value.trim(), email: $('e').value, pass: $('p').value });
+  const r = await L.register({ nombres: $('n').value.trim(), apellidos: $('a').value.trim(), email: $('e').value, pass: $('p').value });
   if (r.err) return err(r.err);
   $('f').style.display = 'none'; $('ok').style.display = 'block'; $('em').textContent = $('e').value;
-  $('act').href = 'verificar.html?t=' + r.token;
+  if (r.token) $('act').href = 'verificar.html?t=' + r.token; else $('act').style.display = 'none';
 };
 </script></body></html>

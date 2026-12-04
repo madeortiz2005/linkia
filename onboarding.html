@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Bienvenido – Linkia</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><main>
@@ -34,10 +34,10 @@ $('tpls').onclick = e => { if (e.target.dataset.k) { tpl = e.target.dataset.k; t
 $('biz').value = u.id === 'u1' ? page.draft.name : ''; $('biz').oninput = prev; $('wa').value = page.draft.whatsapp; $('slug').value = page.slug;
 const up = () => $('urlp').textContent = L.publicUrl(L.slugify($('slug').value)); $('slug').oninput = up; up();
 $('back').onclick = () => { if (step === 1) location.href = 'index.html'; else { step--; draw(); } };
-$('next').onclick = () => {
+$('next').onclick = async () => {
   if (step === 1) { if (!sel.size) return $('e1').textContent = 'Selecciona al menos una categoría.'; $('e1').textContent = ''; tpl = L.CATS.find(c => sel.has(c[1]))[2]; L.updateUser(u.id, { prefs: { cats: [...sel], other: $('other').value } }); tplDraw(); step = 2; return draw(); }
   if (!$('biz').value.trim()) return $('e2').textContent = 'Escribe el nombre de tu emprendimiento.';
-  const slug = L.slugify($('slug').value), ex = L.pageBySlug(slug); if (ex && ex.uid !== u.id) return $('e2').textContent = 'Ese enlace ya está en uso.';
+  const slug = L.slugify($('slug').value), ex = await L.pageBySlug(slug); if (ex && ex.uid !== u.id) return $('e2').textContent = 'Ese enlace ya está en uso.';
   const d = page.draft; d.name = $('biz').value.trim(); d.whatsapp = $('wa').value.replace(/\D/g, ''); d.theme.template = tpl;
   L.savePage(u.id, { slug, draft: d, published: JSON.parse(JSON.stringify(d)) }); L.updateUser(u.id, { onboarded: true });
   $('rec').innerHTML = `Te recomendamos la plantilla <b>${L.TEMPLATES[tpl].name}</b> para ${[...sel].join(', ')}. Ahora agrega tus enlaces y productos.`; step = 3; draw(); };

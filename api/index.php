@@ -1,0 +1,222 @@
+<?php
+// LINKIA - API (PHP + MySQL). Uso: api/index.php?a=accion  (JSON in / JSON out)
+ini_set('display_errors', '0');
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+
+$cfgFile = __DIR__ . '/config.php';
+if (!file_exists($cfgFile)) out(['err' => 'Falta api/config.php en el servidor.'], 500);
+$C = require $cfgFile;
+
+try {
+  $db = new PDO("mysql:host={$C['db_host']};dbname={$C['db_name']};charset=utf8mb4", $C['db_user'], $C['db_pass'],
+    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+} catch (Throwable $e) { out(['err' => 'No se pudo conectar a la base de datos.'], 500); }
+
+session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 14, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+session_start();
+
+function out($d, $code = 200) { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
+function body() {
+  $r = json_decode(file_get_contents('php://input'), true);
+  return is_array($r) ? $r : [];
+}
+function uid() { if (empty($_SESSION['uid'])) out(['err' => 'auth'], 401); return (int)$_SESSION['uid']; }
+function tok() { return bin2hex(random_bytes(16)); }
+function slugify($s) {
+  $s = strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', (string)$s));
+  $s = trim(preg_replace('/[^a-z0-9]+/', '-', $s), '-');
+  return $s !== '' ? substr($s, 0, 70) : 'mi-negocio';
+}
+function js($v) { return json_encode($v, JSON_UNESCAPED_UNICODE); }
+function un($s, $def = null) { $r = $s ? json_decode($s, true) : null; return $r === null ? $def : $r; }
+function validPass($p) { return strlen($p) >= 8 && preg_match('/[A-Z]/', $p) && preg_match('/\d/', $p) && preg_match('/[^A-Za-z0-9]/', $p); }
+function sendMail($to, $subject, $text) {
+  global $C;
+  @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text,
+    "From: Linkia <{$C['mail_from']}>\r\nContent-Type: text/plain; charset=UTF-8");
+}
+
+function defaultContent($name) {
+  $b = [['banner',1],['about',1],['links',1],['socials',1],['products',1],['contact',1],['gallery',0],['video',0],['spacer',0]];
+  return [
+    'name' => $name, 'tagline' => 'Emprendimiento del suroeste de Guayaquil',
+    'about' => 'Cuéntales a tus clientes quién eres y qué haces.', 'whatsapp' => '', 'email' => '',
+    'address' => 'Guayaquil, Ecuador', 'logo' => '', 'banner' => '',
+    'theme' => ['template' => 'clasica', 'color' => '#7E55D9', 'font' => 'Moderna', 'radius' => 'round', 'shadow' => 'on', 'bgImage' => ''],
+    'blocks' => array_map(fn($x) => ['type' => $x[0], 'visible' => (bool)$x[1]], $b),
+    'links' => [], 'socials' => [], 'gallery' => [], 'videos' => [], 'spacerH' => 30,
+  ];
+}
+
+function userRow($id) {
+  global $db; $s = $db->prepare('SELECT * FROM usuarios WHERE id=?'); $s->execute([$id]); return $s->fetch();
+}
+function userOut($r) {
+  return [
+    'id' => (string)$r['id'], 'nombres' => $r['nombres'], 'apellidos' => $r['apellidos'], 'email' => $r['email'],
+    'status' => $r['estado'], 'avatar' => $r['avatar'] ?: '', 'theme' => $r['tema'],
+    'notif' => un($r['notif'], ['resumen' => true, 'pedidos' => true, 'novedades' => false]),
+    'onboarded' => (bool)$r['onboarded'], 'prefs' => un($r['prefs'], ['cats' => [], 'other' => '']),
+  ];
+}
+function state($id) {
+  global $db;
+  $u = userRow($id);
+  $p = $db->prepare('SELECT * FROM perfiles WHERE usuario_id=?'); $p->execute([$id]); $p = $p->fetch();
+  $pr = $db->prepare('SELECT * FROM productos WHERE usuario_id=? ORDER BY orden'); $pr->execute([$id]);
+  $products = array_map(fn($x) => ['id' => $x['id'], 'uid' => (string)$id, 'name' => $x['nombre'], 'price' => (float)$x['precio'],
+    'desc' => $x['descripcion'] ?? '', 'img' => $x['img'] ?? '', 'active' => (bool)$x['activo']], $pr->fetchAll());
+  $ev = $db->prepare('SELECT tipo,dispositivo,referencia,UNIX_TIMESTAMP(fecha)*1000 AS t FROM eventos WHERE usuario_id=? AND fecha > (NOW() - INTERVAL 120 DAY) ORDER BY fecha DESC LIMIT 20000');
+  $ev->execute([$id]);
+  $events = array_map(fn($x) => ['t' => (int)$x['t'], 'type' => $x['tipo'], 'dev' => $x['dispositivo'], 'ref' => $x['referencia'] ?? ''], $ev->fetchAll());
+  return [
+    'user' => userOut($u),
+    'page' => ['uid' => (string)$id, 'slug' => $p['slug'], 'draft' => un($p['borrador'], new stdClass), 'published' => un($p['publicado'])],
+    'products' => $products,
+    'qr' => un($p['qr'], ['color' => '#1E2340', 'style' => 'rounded', 'size' => 320]),
+    'events' => $events,
+  ];
+}
+function uniqueSlug($base, $exceptUid = 0) {
+  global $db; $slug = $base; $i = 1;
+  while (true) {
+    $s = $db->prepare('SELECT usuario_id FROM perfiles WHERE slug=? AND usuario_id<>?'); $s->execute([$slug, $exceptUid]);
+    if (!$s->fetch()) return $slug;
+    $slug = $base . '-' . (++$i);
+  }
+}
+
+$a = $_GET['a'] ?? '';
+$B = $_SERVER['REQUEST_METHOD'] === 'POST' ? body() : [];
+
+switch ($a) {
+
+  case 'register': {
+    $n = trim($B['nombres'] ?? ''); $ap = trim($B['apellidos'] ?? ''); $em = strtolower(trim($B['email'] ?? '')); $pw = (string)($B['pass'] ?? '');
+    if ($n === '' || $ap === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) out(['err' => 'Datos inválidos.']);
+    if (!validPass($pw)) out(['err' => 'La contraseña no cumple los requisitos de seguridad.']);
+    $s = $db->prepare('SELECT id FROM usuarios WHERE email=?'); $s->execute([$em]);
+    if ($s->fetch()) out(['err' => 'Ya existe una cuenta con ese correo.']);
+    $t = tok();
+    $db->beginTransaction();
+    $db->prepare('INSERT INTO usuarios (nombres,apellidos,email,clave_hash,token_verif,notif,prefs) VALUES (?,?,?,?,?,?,?)')
+       ->execute([$n, $ap, $em, password_hash($pw, PASSWORD_DEFAULT), $t, js(['resumen' => true, 'pedidos' => true, 'novedades' => false]), js(['cats' => [], 'other' => ''])]);
+    $id = (int)$db->lastInsertId();
+    $c = defaultContent(trim("$n $ap"));
+    $db->prepare('INSERT INTO perfiles (usuario_id,slug,borrador,publicado,qr) VALUES (?,?,?,?,?)')
+       ->execute([$id, uniqueSlug(slugify("$n $ap")), js($c), js($c), js(['color' => '#1E2340', 'style' => 'rounded', 'size' => 320])]);
+    $db->commit();
+    sendMail($em, 'Activa tu cuenta Linkia', "Hola $n,\n\nActiva tu cuenta aquí:\n{$C['base_url']}/verificar.html?t=$t\n");
+    out($C['demo_links'] ? ['token' => $t] : ['ok' => true]);
+  }
+
+  case 'activate': {
+    $t = (string)($B['token'] ?? '');
+    if ($t === '') out(['ok' => false]);
+    $s = $db->prepare("SELECT id FROM usuarios WHERE token_verif=?"); $s->execute([$t]); $r = $s->fetch();
+    if (!$r) out(['ok' => false]);
+    $db->prepare("UPDATE usuarios SET estado='activo', token_verif=NULL WHERE id=?")->execute([$r['id']]);
+    session_regenerate_id(true); $_SESSION['uid'] = (int)$r['id'];
+    out(['ok' => true, 'state' => state((int)$r['id'])]);
+  }
+
+  case 'login': {
+    $em = strtolower(trim($B['email'] ?? '')); $pw = (string)($B['pass'] ?? '');
+    $s = $db->prepare('SELECT * FROM usuarios WHERE email=?'); $s->execute([$em]); $r = $s->fetch();
+    if (!$r || !password_verify($pw, $r['clave_hash'])) { usleep(400000); out(['err' => 'Correo o contraseña incorrectos.']); }
+    if ($r['estado'] !== 'activo') out(['err' => 'Tu cuenta aún no está activada. Revisa tu correo de verificación.']);
+    session_regenerate_id(true); $_SESSION['uid'] = (int)$r['id'];
+    out(['state' => state((int)$r['id'])]);
+  }
+
+  case 'logout': { $_SESSION = []; session_destroy(); out(['ok' => true]); }
+
+  case 'me': { out(['state' => state(uid())]); }
+
+  case 'sync': {
+    $id = uid();
+    if (isset($B['user']) && is_array($B['user'])) {
+      $u = $B['user'];
+      $em = strtolower(trim((string)($u['email'] ?? ''))); if (filter_var($em, FILTER_VALIDATE_EMAIL)) { $q = $db->prepare('SELECT id FROM usuarios WHERE email=? AND id<>?'); $q->execute([$em, $id]); if ($q->fetch()) out(['err' => 'Ese correo ya está en uso.'], 409); $db->prepare('UPDATE usuarios SET email=? WHERE id=?')->execute([$em, $id]); }
+      $db->prepare('UPDATE usuarios SET nombres=?, apellidos=?, avatar=?, tema=?, notif=?, onboarded=?, prefs=? WHERE id=?')->execute([
+        mb_substr((string)($u['nombres'] ?? ''), 0, 100), mb_substr((string)($u['apellidos'] ?? ''), 0, 100), (string)($u['avatar'] ?? ''),
+        in_array($u['theme'] ?? 'claro', ['claro', 'oscuro']) ? $u['theme'] : 'claro',
+        js($u['notif'] ?? []), !empty($u['onboarded']) ? 1 : 0, js($u['prefs'] ?? []), $id]);
+    }
+    if (isset($B['page']) && is_array($B['page'])) {
+      $p = $B['page'];
+      $slug = slugify($p['slug'] ?? '');
+      $s = $db->prepare('SELECT usuario_id FROM perfiles WHERE slug=? AND usuario_id<>?'); $s->execute([$slug, $id]);
+      if ($s->fetch()) out(['err' => 'Ese enlace ya está en uso.'], 409);
+      $db->prepare('UPDATE perfiles SET slug=?, borrador=?, publicado=?, qr=? WHERE usuario_id=?')->execute([
+        $slug, js($p['draft'] ?? new stdClass), isset($p['published']) ? js($p['published']) : null, js($B['qr'] ?? []), $id]);
+    }
+    if (isset($B['products']) && is_array($B['products'])) {
+      $db->beginTransaction();
+      $db->prepare('DELETE FROM productos WHERE usuario_id=?')->execute([$id]);
+      $ins = $db->prepare('INSERT INTO productos (usuario_id,id,nombre,precio,descripcion,img,activo,orden) VALUES (?,?,?,?,?,?,?,?)');
+      foreach (array_values($B['products']) as $i => $x) {
+        $ins->execute([$id, substr((string)($x['id'] ?? tok()), 0, 30), mb_substr((string)($x['name'] ?? ''), 0, 150),
+          (float)($x['price'] ?? 0), (string)($x['desc'] ?? ''), (string)($x['img'] ?? ''), !empty($x['active']) ? 1 : 0, $i]);
+      }
+      $db->commit();
+    }
+    out(['ok' => true]);
+  }
+
+  case 'changepass': {
+    $id = uid(); $r = userRow($id);
+    if (!password_verify((string)($B['actual'] ?? ''), $r['clave_hash'])) out(['err' => 'La contraseña actual es incorrecta.']);
+    if (!validPass((string)($B['nueva'] ?? ''))) out(['err' => 'La nueva contraseña no cumple los requisitos.']);
+    $db->prepare('UPDATE usuarios SET clave_hash=? WHERE id=?')->execute([password_hash($B['nueva'], PASSWORD_DEFAULT), $id]);
+    out(['ok' => true]);
+  }
+
+  case 'reset_request': {
+    $em = strtolower(trim($B['email'] ?? ''));
+    $s = $db->prepare('SELECT id,nombres FROM usuarios WHERE email=?'); $s->execute([$em]); $r = $s->fetch();
+    $t = tok();
+    if ($r) {
+      $db->prepare('INSERT INTO resets (usuario_id,token,expira) VALUES (?,?,NOW() + INTERVAL 1 HOUR)')->execute([$r['id'], $t]);
+      sendMail($em, 'Restablecer tu contraseña de Linkia', "Hola {$r['nombres']},\n\nCrea una nueva contraseña (válido 1 hora):\n{$C['base_url']}/nueva-clave.html?t=$t\n");
+    }
+    out($C['demo_links'] ? ['token' => $t] : ['ok' => true]);
+  }
+
+  case 'reset_valid': {
+    $s = $db->prepare('SELECT id FROM resets WHERE token=? AND expira > NOW()'); $s->execute([(string)($B['token'] ?? '')]);
+    out(['ok' => (bool)$s->fetch()]);
+  }
+
+  case 'reset_do': {
+    $s = $db->prepare('SELECT id,usuario_id FROM resets WHERE token=? AND expira > NOW()'); $s->execute([(string)($B['token'] ?? '')]); $r = $s->fetch();
+    if (!$r || !validPass((string)($B['pass'] ?? ''))) out(['ok' => false]);
+    $db->prepare('UPDATE usuarios SET clave_hash=? WHERE id=?')->execute([password_hash($B['pass'], PASSWORD_DEFAULT), $r['usuario_id']]);
+    $db->prepare('DELETE FROM resets WHERE usuario_id=?')->execute([$r['usuario_id']]);
+    out(['ok' => true]);
+  }
+
+  case 'public': {
+    $slug = slugify($_GET['u'] ?? '');
+    $s = $db->prepare('SELECT usuario_id,slug,publicado FROM perfiles WHERE slug=?'); $s->execute([$slug]); $p = $s->fetch();
+    if (!$p || !$p['publicado']) out(['page' => null]);
+    $pr = $db->prepare('SELECT * FROM productos WHERE usuario_id=? AND activo=1 ORDER BY orden'); $pr->execute([$p['usuario_id']]);
+    $products = array_map(fn($x) => ['id' => $x['id'], 'uid' => (string)$p['usuario_id'], 'name' => $x['nombre'], 'price' => (float)$x['precio'],
+      'desc' => $x['descripcion'] ?? '', 'img' => $x['img'] ?? '', 'active' => true], $pr->fetchAll());
+    out(['page' => ['uid' => (string)$p['usuario_id'], 'slug' => $p['slug'], 'published' => un($p['publicado'])], 'products' => $products]);
+  }
+
+  case 'track': {
+    $slug = slugify($B['slug'] ?? '');
+    $tipo = $B['type'] ?? '';
+    if (!in_array($tipo, ['visita', 'clic', 'qr', 'whatsapp', 'seguidor'], true)) out(['ok' => false]);
+    $dev = in_array($B['dev'] ?? '', ['movil', 'tablet', 'escritorio'], true) ? $B['dev'] : 'movil';
+    $s = $db->prepare('SELECT usuario_id FROM perfiles WHERE slug=?'); $s->execute([$slug]); $p = $s->fetch();
+    if ($p) $db->prepare('INSERT INTO eventos (usuario_id,tipo,dispositivo,referencia) VALUES (?,?,?,?)')
+                ->execute([$p['usuario_id'], $tipo, $dev, mb_substr((string)($B['ref'] ?? ''), 0, 190)]);
+    out(['ok' => true]);
+  }
+
+  default: out(['err' => 'Acción no válida.'], 404);
+}

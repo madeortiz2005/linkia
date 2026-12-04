@@ -1,15 +1,16 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
 <body style="background:#ddd"><div class="pubpage" id="root"></div>
 <script src="js/store.js"></script><script src="js/profile.js"></script>
 <script>
-const q = new URLSearchParams(location.search), p = L.pageBySlug(q.get('u') || ''), root = document.getElementById('root');
+(async () => {
+const q = new URLSearchParams(location.search), p = await L.pageBySlug(q.get('u') || ''), root = document.getElementById('root');
 if (!p || !p.published) root.innerHTML = '<div style="padding:60px 24px;text-align:center;font-family:sans-serif;background:#fff;min-height:100vh"><h2>Página no disponible</h2><p>Este perfil no existe o aún no fue publicado.</p></div>';
 else {
   document.title = p.published.name + ' – LINKIA';
-  root.innerHTML = L.renderProfile(p.published, L.db().products.filter(x => x.uid === p.uid));
+  root.innerHTML = L.renderProfile(p.published, p.products);
   L.bindProfile(root, true);
-  L.track('visita', 'Perfil'); if (q.get('src') === 'qr') L.track('qr', 'Código QR');
+  L.trackSlug = p.slug; L.track('visita', 'Perfil'); if (q.get('src') === 'qr') L.track('qr', 'Código QR');
 }
-</script></body></html>
+})();</script></body></html>

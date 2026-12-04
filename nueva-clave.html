@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Nueva contraseña – LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><div class="auth">
@@ -15,10 +15,10 @@
 <script src="js/store.js"></script><script src="js/ui.js"></script>
 <script>
 const $ = id => document.getElementById(id), t = new URLSearchParams(location.search).get('t');
-if (!L.validReset(t)) { $('f').style.display = 'none'; $('bad').style.display = 'block'; }
+L.validReset(t).then(v => { if (!v) { $('f').style.display = 'none'; $('bad').style.display = 'block'; } });
 L.bindPassword($('p'), document.querySelector('.meter'), $('rules'));
-$('f').onsubmit = e => { e.preventDefault();
+$('f').onsubmit = async e => { e.preventDefault();
   if (L.pw($('p').value).score < 4) return $('err').textContent = 'La contraseña no cumple los requisitos.';
   if ($('p').value !== $('p2').value) return $('err').textContent = 'Las contraseñas no coinciden.';
-  L.resetPass(t, $('p').value); $('f').style.display = 'none'; $('ok').style.display = 'block'; };
+  if (!(await L.resetPass(t, $('p').value))) return $('err').textContent = 'El enlace expiró. Solicita uno nuevo.'; $('f').style.display = 'none'; $('ok').style.display = 'block'; };
 </script></body></html>

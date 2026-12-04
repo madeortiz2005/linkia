@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Recuperar contraseña – LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><div class="auth">
@@ -15,6 +15,6 @@
 <script src="js/store.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-$('f').onsubmit = e => { e.preventDefault(); if (!/^\S+@\S+\.\S+$/.test($('e').value)) return $('err').textContent = 'Ingresa un correo válido.';
-  $('lnk').href = 'nueva-clave.html?t=' + L.requestReset($('e').value); $('f').style.display = 'none'; $('ok').style.display = 'block'; };
+$('f').onsubmit = async e => { e.preventDefault(); if (!/^\S+@\S+\.\S+$/.test($('e').value)) return $('err').textContent = 'Ingresa un correo válido.';
+  const tk = await L.requestReset($('e').value); if (tk) $('lnk').href = 'nueva-clave.html?t=' + tk; else $('lnk').style.display = 'none'; $('f').style.display = 'none'; $('ok').style.display = 'block'; };
 </script></body></html>

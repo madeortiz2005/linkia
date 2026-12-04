@@ -1,4 +1,4 @@
-﻿/* ===== LINKIA – "base de datos" local (localStorage) =====
+/* ===== LINKIA – "base de datos" local (localStorage) =====
    Todo el sitio es estático. Los datos viven en el navegador.
    Para producción con base de datos real, reemplazar solo este archivo por llamadas a una API. */
 const L = {};
@@ -69,53 +69,78 @@ const L = {};
   L.seedPage = () => seed().pages.u1.draft;
   L.seedProducts = () => seed().products;
 
-  L.db = () => { let d = null; try { d = JSON.parse(localStorage.getItem(K)); } catch (e) { } if (!d) { d = seed(); L.save(d); } return d; };
-  L.save = d => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { alert('Almacenamiento lleno: usa imágenes más pequeñas.'); } };
+  // ---- Capa de servidor (PHP + MySQL en api/index.php) ----
+  // localStorage solo actua como cache de trabajo del usuario con sesion; la fuente de verdad es MySQL.
+  const API = 'api/index.php';
+  const emptyDb = () => ({ users: [], pages: {}, products: [], events: [], resets: [], qr: {} });
+  const call = async (a, data, qs) => {
+    try {
+      const r = await fetch(API + '?a=' + a + (qs || ''), { method: data ? 'POST' : 'GET', credentials: 'same-origin', headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
+      const j = await r.json().catch(() => ({ err: 'Respuesta inválida del servidor.' }));
+      if (r.status === 401) j.auth = false;
+      return j;
+    } catch (e) { return { err: 'No se pudo conectar con el servidor.' }; }
+  };
+  L.call = call;
+  L.db = () => { let d = null; try { d = JSON.parse(localStorage.getItem(K)); } catch (e) { } return d || emptyDb(); };
+  L.hydrate = s => {
+    const id = s.user.id;
+    localStorage.setItem(K, JSON.stringify({ users: [s.user], pages: { [id]: s.page }, products: s.products, events: s.events, resets: [], qr: { [id]: s.qr } }));
+    localStorage.setItem(SK, id);
+  };
+  let timer = null;
+  const push = () => {
+    timer = null;
+    const u = L.cur(); if (!u) return; const d = L.db();
+    call('sync', { user: u, page: d.pages[u.id], products: d.products.filter(p => p.uid === u.id), qr: d.qr[u.id] }).then(r => { if (r && r.err && r.err !== 'auth') L.toast && L.toast(r.err); });
+  };
+  L.save = d => {
+    try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { alert('Almacenamiento lleno: usa imágenes más pequeñas.'); }
+    if (!timer) timer = setTimeout(push, 700);
+  };
+  addEventListener('pagehide', () => { if (timer) { clearTimeout(timer); push(); } });
   L.reset = () => { localStorage.removeItem(K); localStorage.removeItem(SK); };
 
   // ---- Auth ----
   L.cur = () => { const id = localStorage.getItem(SK); return id ? L.db().users.find(u => u.id === id) : null; };
-  L.require = () => { const u = L.cur(); if (!u) { location.href = 'login.html'; throw new Error('auth'); } return u; };
-  L.login = (email, pass) => {
-    const u = L.db().users.find(x => x.email === String(email).trim().toLowerCase());
-    if (!u || u.pass !== hash(pass)) return { err: 'Correo o contraseña incorrectos.' };
-    if (u.status !== 'activo') return { err: 'Tu cuenta aún no está activada. Revisa tu correo de verificación.' };
-    localStorage.setItem(SK, u.id); return { user: u };
+  L.require = () => {
+    const u = L.cur(); if (!u) { location.href = 'login.html'; throw new Error('auth'); }
+    call('me').then(r => { // valida la sesion y refresca estadisticas
+      if (r.auth === false) { L.reset(); location.href = 'login.html'; }
+      else if (r.state) { const d = L.db(); d.events = r.state.events; localStorage.setItem(K, JSON.stringify(d)); }
+    });
+    return u;
   };
-  L.logout = () => { localStorage.removeItem(SK); location.href = 'index.html'; };
-  L.register = ({ nombres, apellidos, email, pass }) => {
-    const d = L.db(); email = email.trim().toLowerCase();
-    if (d.users.some(u => u.email === email)) return { err: 'Ya existe una cuenta con ese correo.' };
-    const id = 'u' + L.uid(), token = L.uid() + L.uid();
-    d.users.push({ id, nombres, apellidos, email, pass: hash(pass), status: 'pendiente', token, avatar: '', theme: 'claro', notif: { resumen: true, pedidos: true, novedades: false }, onboarded: false, prefs: { cats: [], other: '' } });
-    let slug = L.slugify(nombres + ' ' + apellidos), base = slug, i = 1;
-    while (Object.values(d.pages).some(p => p.slug === slug)) slug = base + '-' + (++i);
-    const c = L.defaultContent((nombres + ' ' + apellidos).trim());
-    d.pages[id] = { uid: id, slug, draft: c, published: JSON.parse(JSON.stringify(c)) };
-    d.qr[id] = { color: '#1E2340', style: 'rounded', size: 320 };
-    L.save(d); return { token };
+  L.login = async (email, pass) => {
+    const r = await call('login', { email, pass });
+    if (r.err) return { err: r.err };
+    L.hydrate(r.state); return { user: r.state.user };
   };
-  L.activate = t => { const d = L.db(), u = d.users.find(x => x.token && x.token === t); if (!u) return false; u.status = 'activo'; u.token = ''; L.save(d); localStorage.setItem(SK, u.id); return true; };
-  L.requestReset = email => { const d = L.db(), u = d.users.find(x => x.email === email.trim().toLowerCase()); const token = L.uid() + L.uid(); if (u) { d.resets.push({ email: u.email, token, exp: Date.now() + 36e5 }); L.save(d); } return token; };
-  L.validReset = t => L.db().resets.find(r => r.token === t && r.exp > Date.now());
-  L.resetPass = (t, pass) => { const d = L.db(), r = d.resets.find(x => x.token === t && x.exp > Date.now()); if (!r) return false; d.users.find(u => u.email === r.email).pass = hash(pass); d.resets = d.resets.filter(x => x !== r); L.save(d); return true; };
-  L.checkPass = (u, p) => u.pass === hash(p);
-  L.setPass = (uid, p) => { const d = L.db(); d.users.find(u => u.id === uid).pass = hash(p); L.save(d); };
-  L.updateUser = (uid, patch) => { const d = L.db(); Object.assign(d.users.find(u => u.id === uid), patch); L.save(d); };
+  L.logout = async () => { if (timer) { clearTimeout(timer); await push(); } await call('logout', {}); L.reset(); location.href = 'index.html'; };
+  L.register = async ({ nombres, apellidos, email, pass }) => {
+    const r = await call('register', { nombres, apellidos, email, pass });
+    return r.err ? { err: r.err } : { token: r.token || '' };
+  };
+  L.activate = async t => { const r = await call('activate', { token: t }); if (!r.ok) return false; L.hydrate(r.state); return true; };
+  L.requestReset = async email => (await call('reset_request', { email })).token || '';
+  L.validReset = async t => !!(await call('reset_valid', { token: t })).ok;
+  L.resetPass = async (t, pass) => !!(await call('reset_do', { token: t, pass })).ok;
+  L.changePass = async (actual, nueva) => { const r = await call('changepass', { actual, nueva }); return r.err ? { err: r.err } : { ok: true }; };
   L.pw = p => {
     const c = { len: p.length >= 8, up: /[A-Z]/.test(p), num: /\d/.test(p), sym: /[^A-Za-z0-9]/.test(p) };
     return { c, score: Object.values(c).filter(Boolean).length };
   };
+  L.updateUser = (uid, patch) => { const d = L.db(); Object.assign(d.users.find(u => u.id === uid), patch); L.save(d); };
 
   // ---- Datos ----
   L.page = uid => L.db().pages[uid];
-  L.pageBySlug = s => Object.values(L.db().pages).find(p => p.slug === s);
+  L.pageBySlug = async s => { const r = await call('public', null, '&u=' + encodeURIComponent(s)); return r.page ? Object.assign(r.page, { products: r.products }) : null; };
   L.savePage = (uid, patch) => { const d = L.db(); Object.assign(d.pages[uid], patch); L.save(d); };
   L.products = (uid) => L.db().products.filter(p => p.uid === uid);
   L.saveProducts = (uid, list) => { const d = L.db(); d.products = d.products.filter(p => p.uid !== uid).concat(list); L.save(d); };
   L.events = uid => L.db().events;
   L.device = () => innerWidth < 700 ? 'movil' : innerWidth < 1100 ? 'tablet' : 'escritorio';
-  L.track = (type, ref) => { const d = L.db(); d.events.unshift({ t: Date.now(), type, dev: L.device(), ref: ref || '' }); L.save(d); };
+  L.trackSlug = ''; L.track = (type, ref) => { if (L.trackSlug) call('track', { slug: L.trackSlug, type, dev: L.device(), ref: ref || '' }); };
   L.publicUrl = slug => location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/, '') + 'perfil.html?u=' + slug;
   L.wa = (num, text) => 'https://wa.me/' + String(num || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
   L.readImg = (file, max, cb) => {
