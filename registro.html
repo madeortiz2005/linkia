@@ -13,14 +13,16 @@
   <label>Confirmar contraseña</label><div class="field"><input id="p2" type="password" autocomplete="new-password"><button type="button" class="eye" data-eye>👁</button></div>
   <label style="font-weight:400;display:flex;gap:8px;align-items:flex-start;margin-top:16px"><input type="checkbox" id="t"> <span>Acepto los <a href="#" onclick="alert('Términos y condiciones de LINKIA (demostración).');return false">términos y condiciones</a> y la política de privacidad.</span></label>
   <div class="err" id="err"></div>
-  <button class="btn block" style="margin-top:10px">Crear cuenta</button>
+  <button class="btn block" id="sub" style="margin-top:10px">Crear cuenta</button>
   <p style="text-align:center">¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
 </form>
 <div class="panel" id="ok" style="display:none;text-align:center">
   <div style="font-size:3rem">✉️</div><h1>Verifica tu correo</h1>
-  <p class="muted">Enviamos un enlace de activación a <b id="em"></b>. Debes activarlo para ingresar.</p>
-  <div class="hint">Modo demostración: no se envían correos reales. Pulsa el botón para simular el clic en el enlace del correo.</div>
+  <p class="muted">Enviamos un enlace de activación a <b id="em"></b>. Revisa tu bandeja de entrada (o spam) y haz clic en el enlace para ingresar.</p>
+  <div class="hint" id="demohint">Modo demostración: no se envían correos reales. Pulsa el botón para simular el clic en el enlace del correo.</div>
   <a class="btn block" id="act" href="#">Activar mi cuenta</a>
+  <button type="button" class="btn ghost block" id="res" style="margin-top:10px">Reenviar correo de verificación</button>
+  <div class="muted" id="rmsg" style="margin-top:8px;font-size:.88rem"></div>
 </div>
 </div></div>
 <script src="js/store.js"></script><script src="js/ui.js"></script>
@@ -34,9 +36,19 @@ $('f').onsubmit = async e => {
   if (L.pw($('p').value).score < 4) return err('La contraseña no cumple todos los requisitos de seguridad.');
   if ($('p').value !== $('p2').value) return err('Las contraseñas no coinciden.');
   if (!$('t').checked) return err('Debes aceptar los términos y condiciones.');
+  err(''); $('sub').disabled = true; $('sub').textContent = 'Creando cuenta…';
   const r = await L.register({ nombres: $('n').value.trim(), apellidos: $('a').value.trim(), email: $('e').value, pass: $('p').value });
+  $('sub').disabled = false; $('sub').textContent = 'Crear cuenta';
   if (r.err) return err(r.err);
   $('f').style.display = 'none'; $('ok').style.display = 'block'; $('em').textContent = $('e').value;
-  if (r.token) $('act').href = 'verificar.html?t=' + r.token; else $('act').style.display = 'none';
+  if (r.token) $('act').href = 'verificar.html?t=' + r.token; else { $('act').style.display = 'none'; $('demohint').style.display = 'none'; }
+};
+$('res').onclick = async () => {
+  $('res').disabled = true; $('rmsg').textContent = 'Reenviando…';
+  const r = await L.resend($('e').value);
+  $('res').disabled = false;
+  if (r.err) { $('rmsg').textContent = r.err; return; }
+  if (r.token) $('act').href = 'verificar.html?t=' + r.token;
+  $('rmsg').textContent = 'Correo reenviado ✔ Revisa tu bandeja o spam.';
 };
 </script></body></html>

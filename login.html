@@ -9,7 +9,8 @@
   <label>Contraseña</label><div class="field"><input id="p" type="password" autocomplete="current-password"><button type="button" class="eye" data-eye>👁</button></div>
   <p style="text-align:right;margin:8px 0"><a href="recuperar.html">¿Olvidaste tu contraseña?</a></p>
   <div class="err" id="err"></div>
-  <button class="btn block">Iniciar sesión</button>
+  <p id="resbox" style="display:none;margin:6px 0"><a href="#" id="reslnk">Reenviar correo de verificación</a></p>
+  <button class="btn block" id="sub">Iniciar sesión</button>
   <p style="text-align:center">¿No tienes cuenta? <a href="registro.html">Regístrate</a></p>
 </form></div></div>
 <script src="js/store.js"></script><script src="js/ui.js"></script>
@@ -17,10 +18,20 @@
 const $ = id => document.getElementById(id);
 if (L.cur()) location.href = 'inicio.html';
 $('f').onsubmit = async e => {
-  e.preventDefault();
+  e.preventDefault(); $('resbox').style.display = 'none';
   if (!$('e').value || !$('p').value) return $('err').textContent = 'Completa correo y contraseña.';
+  $('err').textContent = ''; $('sub').disabled = true;
   const r = await L.login($('e').value, $('p').value);
-  if (r.err) return $('err').textContent = r.err;
+  $('sub').disabled = false;
+  if (r.err) { $('err').textContent = r.err; if (r.unverified) $('resbox').style.display = 'block'; return; }
   location.href = r.user.onboarded ? 'inicio.html' : 'onboarding.html';
+};
+$('reslnk').onclick = async e => {
+  e.preventDefault(); $('reslnk').textContent = 'Reenviando…';
+  const r = await L.resend($('e').value);
+  $('reslnk').textContent = 'Reenviar correo de verificación';
+  if (r.err) return $('err').textContent = r.err;
+  $('err').textContent = ''; $('resbox').style.display = 'none';
+  L.toast('Correo de verificación reenviado ✔');
 };
 </script></body></html>

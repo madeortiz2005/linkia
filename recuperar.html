@@ -6,15 +6,20 @@
 <div class="main">
 <form id="f" novalidate><h1>¿Olvidaste tu contraseña?</h1><p class="muted">Ingresa tu correo y te enviaremos un enlace de recuperación.</p>
   <label>Correo electrónico</label><input id="e" type="email"><div class="err" id="err"></div>
-  <button class="btn block">Enviar enlace</button><p style="text-align:center"><a href="login.html">← Volver a iniciar sesión</a></p></form>
+  <button class="btn block" id="sub">Enviar enlace</button><p style="text-align:center"><a href="login.html">← Volver a iniciar sesión</a></p></form>
 <div class="panel" id="ok" style="display:none;text-align:center"><div style="font-size:3rem">📨</div><h1>Revisa tu correo</h1>
   <p class="muted">Si el correo existe, enviamos un enlace válido por 1 hora.</p>
-  <div class="hint">Modo demostración: no se envían correos reales. Usa este botón para abrir el enlace.</div>
+  <div class="hint" id="demohint">Modo demostración: no se envían correos reales. Usa este botón para abrir el enlace.</div>
   <a class="btn block" id="lnk" href="#">Abrir enlace de recuperación</a></div>
 </div></div>
 <script src="js/store.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 $('f').onsubmit = async e => { e.preventDefault(); if (!/^\S+@\S+\.\S+$/.test($('e').value)) return $('err').textContent = 'Ingresa un correo válido.';
-  const tk = await L.requestReset($('e').value); if (tk) $('lnk').href = 'nueva-clave.html?t=' + tk; else $('lnk').style.display = 'none'; $('f').style.display = 'none'; $('ok').style.display = 'block'; };
+  $('err').textContent = ''; $('sub').disabled = true; $('sub').textContent = 'Enviando…';
+  const r = await L.requestReset($('e').value);
+  $('sub').disabled = false; $('sub').textContent = 'Enviar enlace';
+  if (r.err) return $('err').textContent = r.err;
+  if (r.token) $('lnk').href = 'nueva-clave.html?t=' + r.token; else { $('lnk').style.display = 'none'; $('demohint').style.display = 'none'; }
+  $('f').style.display = 'none'; $('ok').style.display = 'block'; };
 </script></body></html>

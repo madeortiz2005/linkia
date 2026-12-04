@@ -31,10 +31,34 @@ function slugify($s) {
 function js($v) { return json_encode($v, JSON_UNESCAPED_UNICODE); }
 function un($s, $def = null) { $r = $s ? json_decode($s, true) : null; return $r === null ? $def : $r; }
 function validPass($p) { return strlen($p) >= 8 && preg_match('/[A-Z]/', $p) && preg_match('/\d/', $p) && preg_match('/[^A-Za-z0-9]/', $p); }
-function sendMail($to, $subject, $text) {
+require_once __DIR__ . '/mailer.php';
+function sendVerifyMail($to, $nombre, $token) {
   global $C;
-  @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text,
-    "From: Linkia <{$C['mail_from']}>\r\nContent-Type: text/plain; charset=UTF-8");
+  $url = rtrim($C['base_url'], '/') . '/verificar.html?t=' . $token;
+  $txt = "Hola $nombre,\n\nGracias por registrarte en Linkia.\nActiva tu cuenta abriendo este enlace:\n$url\n\nSi no creaste esta cuenta, puedes ignorar este mensaje.";
+  $html = linkia_mail_html(
+    'Activa tu cuenta de Linkia',
+    "Hola $nombre,",
+    'Gracias por registrarte en Linkia. Para empezar a crear tu página Link in Bio y tu catálogo, confirma tu correo electrónico haciendo clic en el botón:',
+    'Activar mi cuenta',
+    $url,
+    'Si no creaste esta cuenta en Linkia, puedes ignorar este mensaje.'
+  );
+  return linkia_send_mail($C, $to, 'Activa tu cuenta Linkia', $txt, $html);
+}
+function sendResetMail($to, $nombre, $token) {
+  global $C;
+  $url = rtrim($C['base_url'], '/') . '/nueva-clave.html?t=' . $token;
+  $txt = "Hola $nombre,\n\nRecibimos una solicitud para restablecer tu contraseña de Linkia.\nCrea una nueva contraseña aquí (válido por 1 hora):\n$url\n\nSi no fuiste tú, ignora este correo.";
+  $html = linkia_mail_html(
+    'Restablecer contraseña',
+    "Hola $nombre,",
+    'Recibimos una solicitud para cambiar la contraseña de tu cuenta en Linkia. Este enlace es válido durante 1 hora:',
+    'Crear nueva contraseña',
+    $url,
+    'Si no solicitaste cambiar tu contraseña, puedes ignorar este mensaje.'
+  );
+  return linkia_send_mail($C, $to, 'Restablecer tu contraseña de Linkia', $txt, $html);
 }
 
 function defaultContent($name) {
@@ -96,19 +120,47 @@ switch ($a) {
     $n = trim($B['nombres'] ?? ''); $ap = trim($B['apellidos'] ?? ''); $em = strtolower(trim($B['email'] ?? '')); $pw = (string)($B['pass'] ?? '');
     if ($n === '' || $ap === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) out(['err' => 'Datos inválidos.']);
     if (!validPass($pw)) out(['err' => 'La contraseña no cumple los requisitos de seguridad.']);
-    $s = $db->prepare('SELECT id FROM usuarios WHERE email=?'); $s->execute([$em]);
-    if ($s->fetch()) out(['err' => 'Ya existe una cuenta con ese correo.']);
+    $s = $db->prepare('SELECT id,estado FROM usuarios WHERE email=?'); $s->execute([$em]); $ex = $s->fetch();
+    if ($ex && $ex['estado'] === 'activo') out(['err' => 'Ya existe una cuenta con ese correo.']);
     $t = tok();
     $db->beginTransaction();
-    $db->prepare('INSERT INTO usuarios (nombres,apellidos,email,clave_hash,token_verif,notif,prefs) VALUES (?,?,?,?,?,?,?)')
-       ->execute([$n, $ap, $em, password_hash($pw, PASSWORD_DEFAULT), $t, js(['resumen' => true, 'pedidos' => true, 'novedades' => false]), js(['cats' => [], 'other' => ''])]);
-    $id = (int)$db->lastInsertId();
     $c = defaultContent(trim("$n $ap"));
-    $db->prepare('INSERT INTO perfiles (usuario_id,slug,borrador,publicado,qr) VALUES (?,?,?,?,?)')
-       ->execute([$id, uniqueSlug(slugify("$n $ap")), js($c), js($c), js(['color' => '#1E2340', 'style' => 'rounded', 'size' => 320])]);
+    if ($ex) {
+      $id = (int)$ex['id'];
+      $db->prepare('UPDATE usuarios SET nombres=?,apellidos=?,clave_hash=?,token_verif=? WHERE id=?')
+         ->execute([$n, $ap, password_hash($pw, PASSWORD_DEFAULT), $t, $id]);
+      $db->prepare('UPDATE perfiles SET slug=?,borrador=?,publicado=? WHERE usuario_id=?')
+         ->execute([uniqueSlug(slugify("$n $ap"), $id), js($c), js($c), $id]);
+    } else {
+      $db->prepare('INSERT INTO usuarios (nombres,apellidos,email,clave_hash,token_verif,notif,prefs) VALUES (?,?,?,?,?,?,?)')
+         ->execute([$n, $ap, $em, password_hash($pw, PASSWORD_DEFAULT), $t, js(['resumen' => true, 'pedidos' => true, 'novedades' => false]), js(['cats' => [], 'other' => ''])]);
+      $id = (int)$db->lastInsertId();
+      $db->prepare('INSERT INTO perfiles (usuario_id,slug,borrador,publicado,qr) VALUES (?,?,?,?,?)')
+         ->execute([$id, uniqueSlug(slugify("$n $ap")), js($c), js($c), js(['color' => '#1E2340', 'style' => 'rounded', 'size' => 320])]);
+    }
+    $mail = sendVerifyMail($em, $n, $t);
+    if (!$mail['ok'] && empty($C['demo_links'])) {
+      $db->rollBack();
+      out(['err' => 'No se pudo enviar el correo de verificación (' . ($mail['err'] ?? 'error SMTP') . ').']);
+    }
     $db->commit();
-    sendMail($em, 'Activa tu cuenta Linkia', "Hola $n,\n\nActiva tu cuenta aquí:\n{$C['base_url']}/verificar.html?t=$t\n");
-    out($C['demo_links'] ? ['token' => $t] : ['ok' => true]);
+    out(!empty($C['demo_links']) ? ['token' => $t] : ['ok' => true]);
+  }
+
+  case 'resend': {
+    $em = strtolower(trim($B['email'] ?? ''));
+    if (!filter_var($em, FILTER_VALIDATE_EMAIL)) out(['err' => 'Ingresa un correo válido.']);
+    $s = $db->prepare('SELECT id,nombres,estado FROM usuarios WHERE email=?'); $s->execute([$em]); $r = $s->fetch();
+    if ($r && $r['estado'] === 'pendiente') {
+      $t = tok();
+      $db->prepare('UPDATE usuarios SET token_verif=? WHERE id=?')->execute([$t, $r['id']]);
+      $mail = sendVerifyMail($em, $r['nombres'], $t);
+      if (!$mail['ok'] && empty($C['demo_links'])) {
+        out(['err' => 'No se pudo reenviar el correo (' . ($mail['err'] ?? 'error SMTP') . ').']);
+      }
+      if (!empty($C['demo_links'])) out(['token' => $t]);
+    }
+    out(['ok' => true]);
   }
 
   case 'activate': {
@@ -125,7 +177,7 @@ switch ($a) {
     $em = strtolower(trim($B['email'] ?? '')); $pw = (string)($B['pass'] ?? '');
     $s = $db->prepare('SELECT * FROM usuarios WHERE email=?'); $s->execute([$em]); $r = $s->fetch();
     if (!$r || !password_verify($pw, $r['clave_hash'])) { usleep(400000); out(['err' => 'Correo o contraseña incorrectos.']); }
-    if ($r['estado'] !== 'activo') out(['err' => 'Tu cuenta aún no está activada. Revisa tu correo de verificación.']);
+    if ($r['estado'] !== 'activo') out(['err' => 'Tu cuenta aún no está activada. Revisa tu correo de verificación.', 'unverified' => true]);
     session_regenerate_id(true); $_SESSION['uid'] = (int)$r['id'];
     out(['state' => state((int)$r['id'])]);
   }
@@ -179,9 +231,12 @@ switch ($a) {
     $t = tok();
     if ($r) {
       $db->prepare('INSERT INTO resets (usuario_id,token,expira) VALUES (?,?,NOW() + INTERVAL 1 HOUR)')->execute([$r['id'], $t]);
-      sendMail($em, 'Restablecer tu contraseña de Linkia', "Hola {$r['nombres']},\n\nCrea una nueva contraseña (válido 1 hora):\n{$C['base_url']}/nueva-clave.html?t=$t\n");
+      $mail = sendResetMail($em, $r['nombres'], $t);
+      if (!$mail['ok'] && empty($C['demo_links'])) {
+        out(['err' => 'No se pudo enviar el correo de recuperación (' . ($mail['err'] ?? 'error SMTP') . ').']);
+      }
     }
-    out($C['demo_links'] ? ['token' => $t] : ['ok' => true]);
+    out(!empty($C['demo_links']) ? ['token' => $t] : ['ok' => true]);
   }
 
   case 'reset_valid': {

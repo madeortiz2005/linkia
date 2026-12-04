@@ -73,9 +73,9 @@ const L = {};
   // localStorage solo actua como cache de trabajo del usuario con sesion; la fuente de verdad es MySQL.
   const API = 'api/index.php';
   const emptyDb = () => ({ users: [], pages: {}, products: [], events: [], resets: [], qr: {} });
-  const call = async (a, data, qs) => {
+  const call = async (a, data, qs, keepalive) => {
     try {
-      const r = await fetch(API + '?a=' + a + (qs || ''), { method: data ? 'POST' : 'GET', credentials: 'same-origin', headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
+      const r = await fetch(API + '?a=' + a + (qs || ''), { method: data ? 'POST' : 'GET', credentials: 'same-origin', keepalive: !!keepalive, headers: data ? { 'Content-Type': 'application/json' } : {}, body: data ? JSON.stringify(data) : undefined });
       const j = await r.json().catch(() => ({ err: 'Respuesta inválida del servidor.' }));
       if (r.status === 401) j.auth = false;
       return j;
@@ -89,16 +89,16 @@ const L = {};
     localStorage.setItem(SK, id);
   };
   let timer = null;
-  const push = () => {
+  const push = (keepalive) => {
     timer = null;
-    const u = L.cur(); if (!u) return; const d = L.db();
-    call('sync', { user: u, page: d.pages[u.id], products: d.products.filter(p => p.uid === u.id), qr: d.qr[u.id] }).then(r => { if (r && r.err && r.err !== 'auth') L.toast && L.toast(r.err); });
+    const u = L.cur(); if (!u) return Promise.resolve(); const d = L.db();
+    return call('sync', { user: u, page: d.pages[u.id], products: d.products.filter(p => p.uid === u.id), qr: d.qr[u.id] }, '', keepalive).then(r => { if (r && r.err && r.err !== 'auth') L.toast && L.toast(r.err); return r; });
   };
   L.save = d => {
     try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) { alert('Almacenamiento lleno: usa imágenes más pequeñas.'); }
-    if (!timer) timer = setTimeout(push, 700);
+    if (!timer) timer = setTimeout(() => push(false), 700);
   };
-  addEventListener('pagehide', () => { if (timer) { clearTimeout(timer); push(); } });
+  addEventListener('pagehide', () => { if (timer) { clearTimeout(timer); push(true); } });
   L.reset = () => { localStorage.removeItem(K); localStorage.removeItem(SK); };
 
   // ---- Auth ----
@@ -113,16 +113,17 @@ const L = {};
   };
   L.login = async (email, pass) => {
     const r = await call('login', { email, pass });
-    if (r.err) return { err: r.err };
+    if (r.err) return { err: r.err, unverified: !!r.unverified };
     L.hydrate(r.state); return { user: r.state.user };
   };
-  L.logout = async () => { if (timer) { clearTimeout(timer); await push(); } await call('logout', {}); L.reset(); location.href = 'index.html'; };
+  L.logout = async () => { if (timer) { clearTimeout(timer); await push(false); } await call('logout', {}); L.reset(); location.href = 'index.html'; };
   L.register = async ({ nombres, apellidos, email, pass }) => {
     const r = await call('register', { nombres, apellidos, email, pass });
     return r.err ? { err: r.err } : { token: r.token || '' };
   };
+  L.resend = async email => await call('resend', { email });
   L.activate = async t => { const r = await call('activate', { token: t }); if (!r.ok) return false; L.hydrate(r.state); return true; };
-  L.requestReset = async email => (await call('reset_request', { email })).token || '';
+  L.requestReset = async email => await call('reset_request', { email });
   L.validReset = async t => !!(await call('reset_valid', { token: t })).ok;
   L.resetPass = async (t, pass) => !!(await call('reset_do', { token: t, pass })).ok;
   L.changePass = async (actual, nueva) => { const r = await call('changepass', { actual, nueva }); return r.err ? { err: r.err } : { ok: true }; };
