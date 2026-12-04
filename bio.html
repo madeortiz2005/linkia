@@ -84,7 +84,7 @@ function lists() {
 }
 const move = (a, i, d) => { const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; };
 document.addEventListener('input', e => { const t = e.target, b = t.dataset.bind;
-  if (b) { set(b, t.type === 'range' ? +t.value : t.value); change(); }
+  if (b) { set(b, t.type === 'range' ? +t.value : t.value); if (b === 'spacerH') c.blocks.forEach(x => { if (x.type === 'spacer') x.h = +t.value; }); change(); }
   if (t.dataset.l) { c.links[t.dataset.l][t.dataset.f] = t.value; change(); }
   if (t.dataset.s) { c.socials[t.dataset.s][t.dataset.f] = t.value; change(); }
   if (t.dataset.v) { c.videos[t.dataset.v] = t.value; change(); } });
