@@ -3,9 +3,14 @@
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Mi Link en Bio – LINKIA</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><main>
 <div class="page-h"><div><h1>Mi Link en Bio</h1><span class="muted">Edita a la izquierda, mira el resultado en vivo a la derecha.</span></div><span class="spacer"></span>
-  <span class="badge" id="st" style="display:none">Cambios sin publicar</span><button class="btn ghost" type="button" id="goDiseno">🎨 Diseño y apariencia</button><a class="btn ghost" id="view" target="_blank">Ver pública</a><button class="btn" id="pub">Publicar cambios</button></div>
+  <span class="badge" id="st" style="display:none">Cambios sin publicar</span><a class="btn ghost" id="view" target="_blank">Ver pública</a><button class="btn" id="pub">Publicar cambios</button></div>
 <div class="editor">
 <div class="cfg">
+  <div class="tabs" id="bioTabs" style="margin-bottom:14px">
+    <button type="button" class="on" data-tab="diseno">🎨 Diseño y apariencia</button>
+    <button type="button" data-tab="bloques">🧱 Bloques (mostrar / ocultar / ordenar)</button>
+  </div>
+  <div id="tab-diseno">
   <details open id="secDiseno"><summary>Diseño y apariencia</summary>
     <label>Plantilla</label><div class="opts" id="tpl" style="gap:12px"></div>
     <label>Paleta de colores (botones)</label><div class="row" style="gap:10px;align-items:center"><div class="swatches" id="pal" style="flex-wrap:wrap"></div><div class="cp-wrap" id="cpw"><button type="button" class="cp-btn" id="cpb" title="Elegir otro color" aria-label="Elegir color personalizado"><span id="cpbi"></span></button><div class="cp-pop" id="cpp" hidden><div class="cp-sv" id="cpsv"><i id="cpsvd"></i></div><div class="cp-row"><span class="cp-dot" id="cpdot"></span><input type="range" min="0" max="360" id="cph" class="cp-hue"></div><div class="cp-foot"><span class="cp-lbl">HEX</span><input type="text" id="cpx" maxlength="7" spellcheck="false" autocomplete="off"><button type="button" class="btn sm" id="cpok">Listo</button></div></div></div></div>
@@ -13,8 +18,6 @@
     <label>Forma de los botones</label><div class="opts" data-opt="theme.radius"><div class="opt" data-v="round">Redondeados</div><div class="opt" data-v="square">Cuadrados</div></div>
     <label>Sombra</label><div class="opts" data-opt="theme.shadow"><div class="opt" data-v="on">Con sombra</div><div class="opt" data-v="off">Sin sombra</div></div>
     <label>Imagen de fondo personalizada</label><div class="row"><input type="file" accept="image/*" data-img="theme.bgImage" style="flex:1"><button class="btn ghost sm" data-clear="theme.bgImage">Quitar</button></div><div style="height:12px"></div></details>
-
-  <details open><summary>Bloques (mostrar / ocultar / ordenar)</summary><div id="blocks" style="margin-top:6px"></div></details>
 
   <details><summary>Banner principal y logotipo</summary>
     <label>Nombre del emprendimiento</label><input data-bind="name"><label>Eslogan</label><input data-bind="tagline">
@@ -25,7 +28,19 @@
   <details><summary>Contacto</summary><label>WhatsApp</label><div class="row" style="gap:8px;flex-wrap:nowrap"><select id="wac" style="width:155px;flex:none"></select><input id="wan" inputmode="numeric" placeholder="991234567" style="flex:1"></div><label>Correo</label><input data-bind="email"><label>Dirección</label><input data-bind="address"><div style="height:12px"></div></details>
   <details><summary>Galería de imágenes</summary><label>Formato de presentación</label><div class="opts" data-opt="galleryLayout"><div class="opt" data-v="grid">▦ Grilla</div><div class="opt" data-v="carousel">◫ Carrusel</div><div class="opt" data-v="vertical">☰ Una por una</div></div><div class="thumbs" id="gal" style="margin:8px 0"></div><input type="file" accept="image/*" multiple id="galf"><div style="height:12px"></div></details>
   <details><summary>Videos / publicaciones incrustadas</summary><p class="muted">Pega enlaces de YouTube (se incrustan) u otras publicaciones (se muestran como botón).</p><div id="vids"></div><button class="btn sm" id="addv">+ Agregar video</button><div style="height:12px"></div></details>
-  <details><summary>Espaciador</summary><label>Altura: <span id="shl"></span>px</label><input type="range" min="10" max="120" data-bind="spacerH"><button class="btn sm" id="addsp" style="margin-top:10px">+ Agregar espaciador</button><div style="height:12px"></div></details>
+  </div>
+  <div id="tab-bloques" style="display:none">
+    <div class="card" style="padding:16px;margin-bottom:12px">
+      <p class="muted" style="margin:0 0 10px;font-size:.86rem">Activa, oculta o arrastra los bloques para cambiar el orden en tu página.</p>
+      <div id="blocks"></div>
+    </div>
+    <div class="card" style="padding:16px">
+      <h3 style="margin:0 0 8px;font-size:.98rem">Espaciador</h3>
+      <label style="margin-top:4px">Altura predeterminada: <span id="shl"></span>px</label>
+      <input type="range" min="10" max="120" data-bind="spacerH">
+      <button class="btn sm" id="addsp" style="margin-top:10px">+ Agregar espaciador</button>
+    </div>
+  </div>
 </div>
 <div class="sticky"><div class="phone"><div class="scr" id="pv"></div></div><p class="muted" style="text-align:center;font-size:.8rem">Vista previa en vivo</p></div>
 </div>
@@ -125,6 +140,10 @@ document.addEventListener('click', e => { if (!$('cpp').hidden && !e.target.clos
 document.querySelectorAll('.cfg details').forEach(d => d.addEventListener('toggle', () => {
   if (d.open) document.querySelectorAll('.cfg details[open]').forEach(o => { if (o !== d) o.open = false; });
 }));
-$('goDiseno').onclick = () => { const d = $('secDiseno'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+document.querySelectorAll('#bioTabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#bioTabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('tab-diseno').style.display = b.dataset.tab === 'diseno' ? 'block' : 'none';
+  $('tab-bloques').style.display = b.dataset.tab === 'bloques' ? 'block' : 'none';
+});
 L.bindProfile($('pv'), false); lists(); paint();
 </script></main></body></html>
