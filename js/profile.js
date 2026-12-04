@@ -9,7 +9,6 @@ L.renderProfile = (c, products, o = {}) => {
   const yt = u => { const m = /(?:v=|youtu\.be\/|embed\/)([\w-]{11})/.exec(u); return m ? m[1] : null; };
   const R = {
     banner: () => `<div class="ban" style="${c.banner ? `background-image:url(${c.banner})` : ''}"><div class="lg" style="${c.logo ? `background-image:url(${c.logo})` : ''}">${c.logo ? '' : ini}</div></div><div class="nm"><h2>${E(c.name)}</h2><p>${E(c.tagline)}</p></div>`,
-    about: () => `<div class="bk"><h3>Sobre nosotros</h3><div class="card2">${E(c.about).replace(/\n/g, '<br>')}</div></div>`,
     links: () => c.links.length ? `<div class="bk">${c.links.map(l => `<a class="lk" href="${E(l.url)}" target="_blank" rel="noopener" data-track="clic" data-ref="${E(l.title)}">${l.icon} ${E(l.title)}</a>`).join('')}</div>` : '',
     socials: () => c.socials.length ? `<div class="bk"><div class="soc">${c.socials.map(s => `<a href="${E(s.url)}" target="_blank" rel="noopener" title="${s.net}" data-track="clic" data-ref="${s.net}">${L.NETS[s.net] || '•'}</a>`).join('')}</div></div>` : '',
     products: () => { const ps = products.filter(p => p.active); return ps.length ? `<div class="bk"><h3>Productos</h3><div class="prods">${ps.slice(0, 6).map(p => `<div class="pp"><img src="${p.img}" alt=""><div><b>${E(p.name)}</b><span class="pr">$${Number(p.price).toFixed(2)}</span><a class="ord" href="${L.wa(c.whatsapp, `Hola ${c.name}, quiero pedir: ${p.name} (ref. $${Number(p.price).toFixed(2)})`)}" target="_blank" rel="noopener" data-track="whatsapp" data-ref="${E(p.name)}">Pedir producto</a></div></div>`).join('')}</div></div>` : ''; },
@@ -20,7 +19,7 @@ L.renderProfile = (c, products, o = {}) => {
     video: () => c.videos.length ? `<div class="bk"><h3>Videos</h3>${c.videos.map(u => yt(u) ? `<iframe src="https://www.youtube.com/embed/${yt(u)}" allowfullscreen loading="lazy"></iframe>` : `<a class="lk" href="${E(u)}" target="_blank">▶ Ver publicación</a>`).join('')}</div>` : '',
     spacer: () => `<div style="height:${+c.spacerH || 30}px"></div>`
   };
-  return `<div class="pf ${o.cls || ''}" data-font="${th.font}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type]() : '').join('')}<a class="wm" href="${o.home || (rootBase || 'index.html')}" target="_blank" rel="noopener"><img src="${o.base || rootBase}img/isotipo.png" alt="">Creado con <b>Linkia</b></a></div>`;
+  return `<div class="pf ${o.cls || ''}" data-font="${th.font}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type]() : '').join('')}<a class="wm" href="${o.home || (rootBase || 'index.html')}" target="_blank" rel="noopener"><span class="wm-top">Hecho con <b>♥</b></span><span class="wm-brand"><img src="${o.base || rootBase}img/isotipo.png" alt="">Linkia</span></a></div>`;
 };
 L.bindProfile = (el, track) => el.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a && track) L.track(a.dataset.track, a.dataset.ref); });
 

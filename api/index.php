@@ -62,7 +62,7 @@ function sendResetMail($to, $nombre, $token) {
 }
 
 function defaultContent($name) {
-  $b = [['banner',1],['about',1],['links',1],['socials',1],['products',1],['contact',1],['gallery',0],['video',0],['spacer',0]];
+  $b = [['banner',1],['links',1],['socials',1],['products',1],['contact',1],['gallery',0],['video',0],['spacer',0]];
   return [
     'name' => $name, 'tagline' => 'Emprendimiento del suroeste de Guayaquil',
     'about' => 'Cuéntales a tus clientes quién eres y qué haces.', 'whatsapp' => '', 'email' => '',

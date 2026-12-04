@@ -31,7 +31,7 @@ const L = {};
     name, tagline: 'Emprendimiento del suroeste de Guayaquil', about: 'Cuéntales a tus clientes quién eres y qué haces.',
     whatsapp: '', email: '', address: 'Guayaquil, Ecuador', logo: '', banner: '',
     theme: { template: 'clasica', color: '#7E55D9', font: 'Moderna', radius: 'round', shadow: 'on', bgImage: '' },
-    blocks: [['banner', 1], ['about', 1], ['links', 1], ['socials', 1], ['products', 1], ['contact', 1], ['gallery', 0], ['video', 0], ['spacer', 0]].map(([type, v]) => ({ type, visible: !!v })),
+    blocks: [['banner', 1], ['links', 1], ['socials', 1], ['products', 1], ['contact', 1], ['gallery', 0], ['video', 0], ['spacer', 0]].map(([type, v]) => ({ type, visible: !!v })),
     links: [], socials: [], gallery: [], videos: [], spacerH: 30
   });
 
