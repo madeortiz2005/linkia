@@ -25,7 +25,7 @@
   <details><summary>Contacto</summary><label>WhatsApp (con código de país)</label><input data-bind="whatsapp" inputmode="numeric"><label>Correo</label><input data-bind="email"><label>Dirección</label><input data-bind="address"><div style="height:12px"></div></details>
   <details><summary>Galería de imágenes</summary><label>Formato de presentación</label><div class="opts" data-opt="galleryLayout"><div class="opt" data-v="grid">▦ Grilla</div><div class="opt" data-v="carousel">◫ Carrusel</div><div class="opt" data-v="vertical">☰ Una por una</div></div><div class="thumbs" id="gal" style="margin:8px 0"></div><input type="file" accept="image/*" multiple id="galf"><div style="height:12px"></div></details>
   <details><summary>Videos / publicaciones incrustadas</summary><p class="muted">Pega enlaces de YouTube (se incrustan) u otras publicaciones (se muestran como botón).</p><div id="vids"></div><button class="btn sm" id="addv">+ Agregar video</button><div style="height:12px"></div></details>
-  <details><summary>Espaciador</summary><label>Altura: <span id="shl"></span>px</label><input type="range" min="10" max="120" data-bind="spacerH"><div style="height:12px"></div></details>
+  <details><summary>Espaciador</summary><label>Altura: <span id="shl"></span>px</label><input type="range" min="10" max="120" data-bind="spacerH"><button class="btn sm" id="addsp" style="margin-top:10px">+ Agregar espaciador</button><div style="height:12px"></div></details>
 </div>
 <div class="sticky"><div class="phone"><div class="scr" id="pv"></div></div><p class="muted" style="text-align:center;font-size:.8rem">Vista previa en vivo</p></div>
 </div>
@@ -60,7 +60,7 @@ function sortable(box, arr) {
   });
 }
 function lists() {
-  $('blocks').innerHTML = c.blocks.map((b, i) => `<div class="blk" data-i="${i}"><span class="grip" title="Arrastra para reordenar">${GRIP}</span><label class="sw"><input type="checkbox" data-bv="${i}" ${b.visible ? 'checked' : ''}><span></span></label><b style="flex:1">${BN[b.type]}</b></div>`).join('');
+  $('blocks').innerHTML = c.blocks.map((b, i) => `<div class="blk" data-i="${i}"><span class="grip" title="Arrastra para reordenar">${GRIP}</span><label class="sw"><input type="checkbox" data-bv="${i}" ${b.visible ? 'checked' : ''}><span></span></label><b style="flex:1">${BN[b.type]}</b>${b.type === 'spacer' ? `<button class="ib" data-bd="${i}" title="Eliminar">🗑</button>` : ''}</div>`).join('');
   $('links').innerHTML = c.links.map((l, i) => `<div class="item" data-i="${i}"><span class="grip" title="Arrastra para reordenar">${GRIP}</span><select data-l="${i}" data-f="icon" style="width:66px"><option value="" ${!l.icon ? 'selected' : ''}>—</option>${Object.keys(L.ICONS).map(x => `<option value="${x}" ${x === l.icon ? 'selected' : ''}>${x}</option>`).join('')}</select><div style="flex:1;display:grid;gap:4px"><input data-l="${i}" data-f="title" value="${L.esc(l.title)}" placeholder="Título"><input data-l="${i}" data-f="url" value="${L.esc(l.url)}" placeholder="https://…"></div><button class="ib" data-ld="${i}" title="Eliminar">🗑</button></div>`).join('');
   $('socs').innerHTML = c.socials.map((s, i) => `<div class="item"><select data-s="${i}" data-f="net" style="width:128px">${Object.keys(L.NETS).map(x => `<option value="${x}" ${x === s.net ? 'selected' : ''}>${(L.NET_NAMES && L.NET_NAMES[x]) || x}</option>`).join('')}</select><input data-s="${i}" data-f="url" value="${L.esc(s.url)}" placeholder="https://…"><button class="ib" data-sd="${i}">🗑</button></div>`).join('');
   sortable($('blocks'), c.blocks); sortable($('links'), c.links);
@@ -85,6 +85,7 @@ document.addEventListener('click', e => { const d = e.target.dataset, t = e.targ
   if (d.clear) { set(d.clear, ''); change(); }
   if (d.bm) { move(c.blocks, +d.bm, +d.d); change(); lists(); }
   if (d.lm) { move(c.links, +d.lm, +d.d); change(); lists(); }
+  if (d.bd) { c.blocks.splice(+d.bd, 1); change(); lists(); }
   if (d.ld) { c.links.splice(+d.ld, 1); change(); lists(); }
   if (d.sd) { c.socials.splice(+d.sd, 1); change(); lists(); }
   if (d.gd) { c.gallery.splice(+d.gd, 1); change(); lists(); }
@@ -92,6 +93,7 @@ document.addEventListener('click', e => { const d = e.target.dataset, t = e.targ
 $('addl').onclick = () => { c.links.push({ id: L.uid(), title: 'Nuevo enlace', url: 'https://', icon: '🔗' }); change(); lists(); };
 $('adds').onclick = () => { c.socials.push({ net: 'instagram', url: 'https://' }); change(); lists(); };
 $('addv').onclick = () => { c.videos.push(''); change(); lists(); };
+$('addsp').onclick = () => { c.blocks.push({ type: 'spacer', visible: true, h: +c.spacerH || 30 }); change(); lists(); L.toast('Espaciador agregado ✔'); };
 $('font').innerHTML = Object.keys(L.FONTS).map(f => `<option>${f}</option>`).join('');
 document.querySelectorAll('[data-bind]').forEach(i => i.value = get(i.dataset.bind));
 $('pub').onclick = () => { L.savePage(u.id, { draft: c, published: JSON.parse(JSON.stringify(c)) }); pg.published = JSON.parse(JSON.stringify(c)); paint(); L.toast('¡Cambios publicados! 🎉'); };

@@ -25,9 +25,9 @@ L.renderProfile = (c, products, o = {}) => {
       if (ly === 'carousel') return `<div class="bk"><h3>Galería</h3><div class="car"><div class="gal gal-carousel">${imgs}</div>${c.gallery.length > 1 ? `<button type="button" class="cb prev" data-car="prev" aria-label="Anterior">‹</button><button type="button" class="cb next" data-car="next" aria-label="Siguiente">›</button><div class="dots">${c.gallery.map((_, i) => `<i class="${i ? '' : 'on'}" data-dot="${i}"></i>`).join('')}</div>` : ''}</div></div>`;
       return `<div class="bk"><h3>Galería</h3><div class="gal gal-${ly}">${imgs}</div></div>`; },
     video: () => { const vs = c.videos.filter(u => String(u || '').trim()); return vs.length ? `<div class="bk"><h3>Videos</h3>${vs.map(embed).join('')}</div>` : ''; },
-    spacer: () => `<div style="height:${+c.spacerH || 30}px"></div>`
+    spacer: b => `<div style="height:${+(b && b.h) || +c.spacerH || 30}px"></div>`
   };
-  return `<div class="pf ${o.cls || ''}" data-font="${th.font}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type]() : '').join('')}<a class="wm" href="${o.home || (rootBase || 'index.html')}" target="_blank" rel="noopener"><img src="${o.base || rootBase}img/isotipo.png" alt="">Creado con <b>Linkia</b></a></div>`;
+  return `<div class="pf ${o.cls || ''}" data-font="${th.font}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type](b) : '').join('')}<a class="wm" href="${o.home || (rootBase || 'index.html')}" target="_blank" rel="noopener"><img src="${o.base || rootBase}img/isotipo.png" alt="">Creado con <b>Linkia</b></a></div>`;
 };
 L.bindProfile = (el, track) => el.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a && track) L.track(a.dataset.track, a.dataset.ref); });
 
