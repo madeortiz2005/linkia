@@ -155,7 +155,7 @@ th{color:var(--muted);font-weight:600}
 .bars{display:flex;flex-direction:column;gap:10px}
 .bar{height:10px;border-radius:9px;background:var(--border);overflow:hidden}.bar i{display:block;height:100%}
 /* ===== Perfil público (renderizado) ===== */
-.pf{min-height:100%;padding-bottom:30px;font-family:var(--pf-font);color:var(--pf-text);background:var(--pf-bg) center/cover fixed}
+.pf{min-height:100%;padding-bottom:30px;font-family:var(--pf-font);color:var(--pf-text);background:var(--pf-bg) top center/100% auto repeat-y}
 .pf .ban{height:150px;background:linear-gradient(135deg,var(--pf-color),var(--rose)) center/cover;position:relative;margin-bottom:46px}
 .pf .lg{position:absolute;left:50%;bottom:-42px;transform:translateX(-50%);width:84px;height:84px;border-radius:50%;border:4px solid var(--pf-card);background:var(--pf-color) center/cover;display:grid;place-items:center;color:#fff;font-size:2rem;font-weight:700;overflow:hidden}
 .pf .nm{text-align:center;padding:0 16px}.pf .nm h2{margin:0;font-size:1.3rem}.pf .nm p{margin:2px 0 0;opacity:.8;font-size:.9rem}
