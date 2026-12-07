@@ -11,12 +11,14 @@
   <div class="err" id="err"></div>
   <p id="resbox" style="display:none;margin:6px 0"><a href="#" id="reslnk">Reenviar correo de verificación</a></p>
   <button class="btn block" id="sub">Iniciar sesión</button>
+  <div id="gbtn" style="margin:12px 0;display:flex;justify-content:center"></div>
   <p style="text-align:center">¿No tienes cuenta? <a href="registro">Regístrate</a></p>
 </form></div></div>
 <script src="js/store.js"></script><script src="js/ui.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 if (L.cur()) location.href = 'inicio';
+L.initGoogle($('gbtn'), $('err'));
 $('f').onsubmit = async e => {
   e.preventDefault(); $('resbox').style.display = 'none';
   if (!$('e').value || !$('p').value) return $('err').textContent = 'Completa correo y contraseña.';

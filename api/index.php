@@ -182,6 +182,41 @@ switch ($a) {
     out(['state' => state((int)$r['id'])]);
   }
 
+  case 'google': {
+    $cred = trim((string)($B['credential'] ?? ''));
+    if ($cred === '') out(['err' => 'Token de Google vacío.']);
+    $gid = $C['google_client_id'] ?? '754521705371-gh2uk0f22600s3s6opo6cjjopet607eg.apps.googleusercontent.com';
+    $url = 'https://oauth2.googleapis.com/tokeninfo?id_token=' . urlencode($cred);
+    $raw = @file_get_contents($url, false, stream_context_create(['http' => ['timeout' => 10]]));
+    if ($raw === false && function_exists('curl_init')) {
+      $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+      $raw = curl_exec($ch); curl_close($ch);
+    }
+    $g = $raw ? json_decode($raw, true) : null;
+    if (!is_array($g) || ($g['aud'] ?? '') !== $gid || empty($g['email']) || ($g['email_verified'] ?? '') === false || ($g['email_verified'] ?? '') === 'false') {
+      out(['err' => 'No se pudo verificar tu cuenta de Google.']);
+    }
+    $em = strtolower(trim($g['email']));
+    $s = $db->prepare('SELECT * FROM usuarios WHERE email=?'); $s->execute([$em]); $r = $s->fetch();
+    if ($r) {
+      $id = (int)$r['id'];
+      if ($r['estado'] !== 'activo') $db->prepare("UPDATE usuarios SET estado='activo', token_verif=NULL WHERE id=?")->execute([$id]);
+    } else {
+      $n = trim((string)($g['given_name'] ?? 'Usuario'));
+      $ap = trim((string)($g['family_name'] ?? 'Linkia'));
+      $db->beginTransaction();
+      $db->prepare("INSERT INTO usuarios (nombres,apellidos,email,clave_hash,estado,avatar,notif,prefs) VALUES (?,?,?,?,'activo',?,?,?)")
+         ->execute([$n, $ap, $em, password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), (string)($g['picture'] ?? ''), js(['resumen' => true, 'pedidos' => true, 'novedades' => false]), js(['cats' => [], 'other' => ''])]);
+      $id = (int)$db->lastInsertId();
+      $c = defaultContent(trim("$n $ap"));
+      $db->prepare('INSERT INTO perfiles (usuario_id,slug,borrador,publicado,qr) VALUES (?,?,?,?,?)')
+         ->execute([$id, uniqueSlug(slugify("$n $ap")), js($c), js($c), js(['color' => '#1E2340', 'style' => 'rounded', 'size' => 320])]);
+      $db->commit();
+    }
+    session_regenerate_id(true); $_SESSION['uid'] = $id;
+    out(['state' => state($id)]);
+  }
+
   case 'logout': { $_SESSION = []; session_destroy(); out(['ok' => true]); }
 
   case 'me': { out(['state' => state(uid())]); }

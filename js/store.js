@@ -172,6 +172,28 @@ const L = {};
     if (r.err) return { err: r.err, unverified: !!r.unverified };
     L.hydrate(r.state); return { user: r.state.user };
   };
+  L.googleLogin = async credential => {
+    const r = await call('google', { credential });
+    if (r.err) return { err: r.err };
+    L.hydrate(r.state); return { user: r.state.user };
+  };
+  L.initGoogle = (el, errEl) => {
+    if (!el) return;
+    const render = () => {
+      if (!window.google || !google.accounts) return;
+      google.accounts.id.initialize({
+        client_id: '754521705371-gh2uk0f22600s3s6opo6cjjopet607eg.apps.googleusercontent.com',
+        callback: async res => {
+          const r = await L.googleLogin(res.credential);
+          if (r.err) { if (errEl) errEl.textContent = r.err; return; }
+          location.href = r.user.onboarded ? 'inicio' : 'onboarding';
+        }
+      });
+      google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', width: 320, text: 'continue_with', locale: 'es' });
+    };
+    if (window.google && google.accounts) return render();
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = render; document.head.appendChild(s);
+  };
   L.logout = async () => { if (timer) { clearTimeout(timer); await push(false); } await call('logout', {}); L.reset(); location.href = '/'; };
   L.register = async ({ nombres, apellidos, email, pass }) => {
     const r = await call('register', { nombres, apellidos, email, pass });

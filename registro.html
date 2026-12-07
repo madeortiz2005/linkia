@@ -14,6 +14,7 @@
   <label style="font-weight:400;display:flex;gap:8px;align-items:flex-start;margin-top:16px"><input type="checkbox" id="t"> <span>Acepto los <a href="#" onclick="alert('Términos y condiciones de LINKIA (demostración).');return false">términos y condiciones</a> y la política de privacidad.</span></label>
   <div class="err" id="err"></div>
   <button class="btn block" id="sub" style="margin-top:10px">Crear cuenta</button>
+  <div id="gbtn" style="margin:12px 0;display:flex;justify-content:center"></div>
   <p style="text-align:center">¿Ya tienes cuenta? <a href="login">Inicia sesión</a></p>
 </form>
 <div class="panel" id="ok" style="display:none;text-align:center">
@@ -28,6 +29,7 @@
 <script src="js/store.js"></script><script src="js/ui.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+L.initGoogle($('gbtn'), $('err'));
 L.bindPassword($('p'), document.querySelector('.meter'), $('rules'));
 $('f').onsubmit = async e => {
   e.preventDefault(); const err = m => { $('err').textContent = m; };
