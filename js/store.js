@@ -189,7 +189,8 @@ const L = {};
           location.href = r.user.onboarded ? 'inicio' : 'onboarding';
         }
       });
-      google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', width: 320, text: 'continue_with', locale: 'es' });
+      const w = Math.min(400, Math.round(el.getBoundingClientRect().width) || 380);
+      google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', width: w, text: 'continue_with', locale: 'es' });
     };
     if (window.google && google.accounts) return render();
     const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = render; document.head.appendChild(s);
