@@ -318,7 +318,7 @@ switch ($a) {
     $prompt = $type === 'product'
       ? "Redacta una descripción breve, atractiva y persuasiva en español para vender este producto de un emprendimiento local. Producto: \"$ctx\". Texto actual: \"$text\". Máximo 170 caracteres. Devuelve SOLO el texto final sin comillas ni explicaciones."
       : "Redacta un eslogan corto, atractivo y profesional en español para la página Link in Bio de este emprendimiento: \"$ctx\". Eslogan actual: \"$text\". Máximo 85 caracteres. Devuelve SOLO el eslogan final sin comillas ni explicaciones.";
-    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . urlencode($key);
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' . urlencode($key);
     $payload = json_encode(['contents' => [['parts' => [['text' => $prompt]]]], 'generationConfig' => ['temperature' => 0.7, 'maxOutputTokens' => 120]]);
     $raw = false;
     if (function_exists('curl_init')) {
