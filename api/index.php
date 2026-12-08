@@ -319,7 +319,7 @@ switch ($a) {
       ? "Redacta una descripción breve, atractiva y persuasiva en español para vender este producto de un emprendimiento local. Producto: \"$ctx\". Texto actual: \"$text\". Máximo 170 caracteres. Devuelve SOLO el texto final sin comillas ni explicaciones."
       : "Redacta un eslogan corto, atractivo y profesional en español para la página Link in Bio de este emprendimiento: \"$ctx\". Eslogan actual: \"$text\". Máximo 85 caracteres. Devuelve SOLO el eslogan final sin comillas ni explicaciones.";
     $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' . urlencode($key);
-    $payload = json_encode(['contents' => [['parts' => [['text' => $prompt]]]], 'generationConfig' => ['temperature' => 0.7, 'maxOutputTokens' => 120]]);
+    $payload = json_encode(['contents' => [['parts' => [['text' => $prompt]]]], 'generationConfig' => ['temperature' => 0.7, 'maxOutputTokens' => 500]]);
     $raw = false;
     if (function_exists('curl_init')) {
       $ch = curl_init($url);
@@ -331,7 +331,7 @@ switch ($a) {
     $j = $raw ? json_decode($raw, true) : null;
     $res = trim((string)($j['candidates'][0]['content']['parts'][0]['text'] ?? ''), " \t\n\r\"'“”");
     if ($res === '') {
-      $msg = $j['error']['message'] ?? 'No se pudo generar el texto con IA. Verifica tu API key.';
+      $msg = $j['error']['message'] ?? ('Respuesta vacía (' . substr((string)$raw, 0, 120) . ')');
       out(['err' => $msg]);
     }
     out(['text' => $res]);
