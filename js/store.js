@@ -206,6 +206,7 @@ const L = {};
   L.validReset = async t => !!(await call('reset_valid', { token: t })).ok;
   L.resetPass = async (t, pass) => !!(await call('reset_do', { token: t, pass })).ok;
   L.changePass = async (actual, nueva) => { const r = await call('changepass', { actual, nueva }); return r.err ? { err: r.err } : { ok: true }; };
+  L.aiImprove = async (type, text, ctx) => await call('ai_improve', { type, text, ctx });
   L.pw = p => {
     const c = { len: p.length >= 8, up: /[A-Z]/.test(p), num: /\d/.test(p), sym: /[^A-Za-z0-9]/.test(p) };
     return { c, score: Object.values(c).filter(Boolean).length };

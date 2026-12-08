@@ -12,7 +12,7 @@
 <div class="modal" id="m"><div class="box"><h2 id="mt">Agregar producto</h2>
   <label>Foto</label><div class="row"><img id="pi" style="width:80px;height:80px;object-fit:cover;border-radius:10px;background:var(--border)"><input type="file" id="pf" accept="image/*"></div>
   <label>Nombre</label><input id="pn"><label>Precio referencial (USD)</label><input id="pp" type="number" min="0" step="0.01">
-  <label>Descripción</label><textarea id="pd" rows="3"></textarea>
+  <div class="row" style="align-items:center;margin-top:12px"><label style="margin:0">Descripción</label><span class="spacer"></span><button type="button" class="btn ghost sm" id="aiProd" style="padding:3px 10px;font-size:.76rem">✨ Mejorar con IA</button></div><textarea id="pd" rows="3"></textarea>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pa" checked> Visible en mi página</label>
   <div class="err" id="pe"></div><div class="row" style="margin-top:12px"><span class="spacer"></span><button class="btn ghost" id="cx">Cancelar</button><button class="btn" id="sv">Guardar</button></div></div></div>
 <script src="js/store.js"></script><script src="js/ui.js"></script>
@@ -36,6 +36,14 @@ $('grid').onclick = e => {
 };
 function open(p) { edit = p; img = p ? p.img : L.emoji('🛍️', '#9879D9', '#D996A7'); $('mt').textContent = p ? 'Editar producto' : 'Agregar producto'; $('pn').value = p ? p.name : ''; $('pp').value = p ? p.price : ''; $('pd').value = p ? p.desc : ''; $('pa').checked = p ? p.active : true; $('pi').src = img; $('pe').textContent = ''; $('m').classList.add('open'); }
 $('add').onclick = () => open(null); $('cx').onclick = () => $('m').classList.remove('open');
+$('aiProd').onclick = async () => {
+  const nom = $('pn').value.trim(); if (!nom) return $('pe').textContent = 'Escribe primero el nombre del producto.';
+  const b = $('aiProd'); b.disabled = true; b.textContent = 'Pensando…'; $('pe').textContent = '';
+  const r = await L.aiImprove('product', $('pd').value, nom + ($('pp').value ? ` ($${$('pp').value})` : ''));
+  b.disabled = false; b.textContent = '✨ Mejorar con IA';
+  if (r.err) return $('pe').textContent = r.err;
+  $('pd').value = r.text; L.toast('Descripción mejorada con IA ✨');
+};
 $('pf').onchange = e => e.target.files[0] && L.readImg(e.target.files[0], 500, d => { img = d; $('pi').src = d; });
 $('sv').onclick = () => {
   if (!$('pn').value.trim() || $('pp').value === '' || +$('pp').value < 0) return $('pe').textContent = 'Nombre y precio válidos son obligatorios.';

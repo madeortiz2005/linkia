@@ -308,5 +308,31 @@ switch ($a) {
     out(['ok' => true]);
   }
 
+  case 'ai_improve': {
+    uid();
+    $key = trim((string)($C['gemini_api_key'] ?? ''));
+    if ($key === '') out(['err' => 'Falta gemini_api_key en api/config.php.']);
+    $type = $B['type'] ?? 'tagline';
+    $text = trim((string)($B['text'] ?? ''));
+    $ctx  = trim((string)($B['ctx'] ?? ''));
+    $prompt = $type === 'product'
+      ? "Redacta una descripción breve, atractiva y persuasiva en español para vender este producto de un emprendimiento local. Producto: \"$ctx\". Texto actual: \"$text\". Máximo 170 caracteres. Devuelve SOLO el texto final sin comillas ni explicaciones."
+      : "Redacta un eslogan corto, atractivo y profesional en español para la página Link in Bio de este emprendimiento: \"$ctx\". Eslogan actual: \"$text\". Máximo 85 caracteres. Devuelve SOLO el eslogan final sin comillas ni explicaciones.";
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . urlencode($key);
+    $payload = json_encode(['contents' => [['parts' => [['text' => $prompt]]]], 'generationConfig' => ['temperature' => 0.7, 'maxOutputTokens' => 120]]);
+    $raw = false;
+    if (function_exists('curl_init')) {
+      $ch = curl_init($url);
+      curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+      $raw = curl_exec($ch); curl_close($ch);
+    } else {
+      $raw = @file_get_contents($url, false, stream_context_create(['http' => ['method' => 'POST', 'header' => "Content-Type: application/json\r\n", 'content' => $payload, 'timeout' => 15]]));
+    }
+    $j = $raw ? json_decode($raw, true) : null;
+    $res = trim((string)($j['candidates'][0]['content']['parts'][0]['text'] ?? ''), " \t\n\r\"'“”");
+    if ($res === '') out(['err' => 'No se pudo generar el texto con IA. Verifica tu API key.']);
+    out(['text' => $res]);
+  }
+
   default: out(['err' => 'Acción no válida.'], 404);
 }

@@ -30,7 +30,8 @@
       <div class="opt" data-v="banner-left">Tarjeta + logo izq.</div>
       <div class="opt" data-v="banner-card">Solo banner</div>
     </div>
-    <label>Nombre del emprendimiento</label><input data-bind="name"><label>Eslogan</label><input data-bind="tagline">
+    <label>Nombre del emprendimiento</label><input data-bind="name">
+    <div class="row" style="align-items:center;margin-top:12px"><label style="margin:0">Eslogan</label><span class="spacer"></span><button type="button" class="btn ghost sm" id="aiTag" style="padding:3px 10px;font-size:.76rem">✨ Mejorar con IA</button></div><input data-bind="tagline" id="tagIn">
     <label>Logotipo</label><input type="file" accept="image/*" data-img="logo"><label>Imagen de banner</label><input type="file" accept="image/*" data-img="banner"><div style="height:12px"></div></details>
   <details><summary>Enlaces principales</summary><div id="links" style="margin-top:8px"></div><button class="btn sm" id="addl">+ Agregar enlace</button><div style="height:12px"></div></details>
   <details><summary>Iconos de redes sociales</summary><div id="socs" style="margin-top:8px"></div><button class="btn sm" id="adds">+ Agregar red</button><div style="height:12px"></div></details>
@@ -122,6 +123,13 @@ $('addl').onclick = () => { c.links.push({ id: L.uid(), title: 'Nuevo enlace', u
 $('adds').onclick = () => { c.socials.push({ net: 'instagram', url: 'https://' }); change(); lists(); };
 $('addv').onclick = () => { c.videos.push(''); change(); lists(); };
 $('addsp').onclick = () => { c.blocks.push({ type: 'spacer', visible: true, h: +c.spacerH || 30 }); change(); lists(); L.toast('Espaciador agregado ✔'); };
+$('aiTag').onclick = async () => {
+  const b = $('aiTag'); b.disabled = true; b.textContent = 'Pensando…';
+  const r = await L.aiImprove('tagline', c.tagline, c.name);
+  b.disabled = false; b.textContent = '✨ Mejorar con IA';
+  if (r.err) return L.toast(r.err);
+  c.tagline = r.text; $('tagIn').value = r.text; change(); L.toast('Eslogan mejorado con IA ✨');
+};
 $('font').innerHTML = Object.keys(L.FONTS).map(f => `<option>${f}</option>`).join('');
 $('wac').innerHTML = L.COUNTRIES.map(([k, n]) => `<option value="${k}">${n.replace(/[\u{1F1E6}-\u{1F1FF}]/gu, '').trim()} (+${k})</option>`).join('');
 const waStr = String(c.whatsapp || '').replace(/\D/g, '');
