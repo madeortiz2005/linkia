@@ -24,10 +24,12 @@
 const u = L.require(); L.applyTheme();
 const $ = id => document.getElementById(id), page = L.page(u.id);
 let tpl = page.draft.theme.template || 'clasica';
+const HS = { clasica: 'normal', noche: 'banner-left', lavanda: 'hero', cuarzo: 'banner-card', margaritas: 'banner-lg', rayos: 'banner-left', brisa: 'banner-card', marmol: 'hero' };
 function draw() {
   $('gal').innerHTML = Object.entries(L.TEMPLATES).map(([k, t]) => {
     const c = JSON.parse(JSON.stringify(page.draft));
     c.theme.template = k;
+    c.theme.headerStyle = HS[k] || 'normal';
     c.name = c.name || (u.nombres + ' ' + u.apellidos).trim() || 'Tu negocio';
     c.tagline = 'Crea · Conecta · Crece ✨';
     c.blocks = [{ type: 'banner', visible: true }, { type: 'links', visible: true }, { type: 'gallery', visible: true }];
@@ -38,7 +40,7 @@ function draw() {
 }
 $('gal').onclick = e => { const card = e.target.closest('[data-k]'); if (card) { tpl = card.dataset.k; draw(); } };
 $('go').onclick = () => {
-  const d = page.draft; d.theme.template = tpl;
+  const d = page.draft; d.theme.template = tpl; d.theme.headerStyle = HS[tpl] || 'normal';
   L.savePage(u.id, { draft: d, published: JSON.parse(JSON.stringify(d)) });
   L.updateUser(u.id, { onboarded: true });
   location.href = 'bio';
