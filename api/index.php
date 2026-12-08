@@ -330,7 +330,7 @@ switch ($a) {
     };
     $res = ''; $msg = '';
     if ($groq !== '') {
-      $raw = $post('https://api.groq.com/openai/v1/chat/completions', json_encode(['model' => 'llama-3.3-70b-versatile', 'messages' => [['role' => 'user', 'content' => $prompt]], 'temperature' => 0.7, 'max_tokens' => 200]), ["Authorization: Bearer $groq"]);
+      $raw = $post('https://api.groq.com/openai/v1/chat/completions', json_encode(['model' => 'llama-3.1-8b-instant', 'messages' => [['role' => 'user', 'content' => $prompt]], 'temperature' => 0.7, 'max_tokens' => 140]), ["Authorization: Bearer $groq"]);
       $j = $raw ? json_decode($raw, true) : null;
       $res = trim((string)($j['choices'][0]['message']['content'] ?? ''), " \t\n\r\"'“”");
       if ($res === '') $msg = $j['error']['message'] ?? 'Error con Groq API.';
