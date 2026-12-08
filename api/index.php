@@ -310,30 +310,40 @@ switch ($a) {
 
   case 'ai_improve': {
     uid();
-    $key = trim((string)($C['gemini_api_key'] ?? ''));
-    if ($key === '') out(['err' => 'Falta gemini_api_key en api/config.php.']);
+    $groq = trim((string)($C['groq_api_key'] ?? ''));
+    $key  = trim((string)($C['gemini_api_key'] ?? ''));
+    if ($groq === '' && $key === '') out(['err' => 'Falta gemini_api_key o groq_api_key en api/config.php.']);
     $type = $B['type'] ?? 'tagline';
     $text = trim((string)($B['text'] ?? ''));
     $ctx  = trim((string)($B['ctx'] ?? ''));
     $prompt = $type === 'product'
       ? "Redacta una descripción breve, atractiva y persuasiva en español para vender este producto de un emprendimiento local. Producto: \"$ctx\". Texto actual: \"$text\". Máximo 170 caracteres. Devuelve SOLO el texto final sin comillas ni explicaciones."
       : "Redacta un eslogan corto, atractivo y profesional en español para la página Link in Bio de este emprendimiento: \"$ctx\". Eslogan actual: \"$text\". Máximo 85 caracteres. Devuelve SOLO el eslogan final sin comillas ni explicaciones.";
-    $payload = json_encode(['contents' => [['parts' => [['text' => $prompt]]]], 'generationConfig' => ['temperature' => 0.7, 'maxOutputTokens' => 500]]);
-    $res = ''; $msg = '';
-    foreach (['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'] as $mod) {
-      $url = "https://generativelanguage.googleapis.com/v1beta/models/{$mod}:generateContent?key=" . urlencode($key);
-      $raw = false;
+    $post = function($url, $body, $hdrs = []) {
+      $hdrs[] = 'Content-Type: application/json';
       if (function_exists('curl_init')) {
         $ch = curl_init($url);
-        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
-        $raw = curl_exec($ch); curl_close($ch);
-      } else {
-        $raw = @file_get_contents($url, false, stream_context_create(['http' => ['method' => 'POST', 'header' => "Content-Type: application/json\r\n", 'content' => $payload, 'timeout' => 15]]));
+        curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $hdrs, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+        $r = curl_exec($ch); curl_close($ch); return $r;
       }
+      return @file_get_contents($url, false, stream_context_create(['http' => ['method' => 'POST', 'header' => implode("\r\n", $hdrs) . "\r\n", 'content' => $body, 'timeout' => 15]]));
+    };
+    $res = ''; $msg = '';
+    if ($groq !== '') {
+      $raw = $post('https://api.groq.com/openai/v1/chat/completions', json_encode(['model' => 'llama-3.3-70b-versatile', 'messages' => [['role' => 'user', 'content' => $prompt]], 'temperature' => 0.7, 'max_tokens' => 200]), ["Authorization: Bearer $groq"]);
       $j = $raw ? json_decode($raw, true) : null;
-      $res = trim((string)($j['candidates'][0]['content']['parts'][0]['text'] ?? ''), " \t\n\r\"'“”");
-      if ($res !== '') break;
-      $msg = $j['error']['message'] ?? ('Respuesta vacía (' . substr((string)$raw, 0, 120) . ')');
+      $res = trim((string)($j['choices'][0]['message']['content'] ?? ''), " \t\n\r\"'“”");
+      if ($res === '') $msg = $j['error']['message'] ?? 'Error con Groq API.';
+    }
+    if ($res === '' && $key !== '') {
+      $payload = json_encode(['contents' => [['parts' => [['text' => $prompt]]]], 'generationConfig' => ['temperature' => 0.7, 'maxOutputTokens' => 500]]);
+      foreach (['gemini-3.5-flash-lite', 'gemini-3.5-flash'] as $mod) {
+        $raw = $post("https://generativelanguage.googleapis.com/v1beta/models/{$mod}:generateContent?key=" . urlencode($key), $payload);
+        $j = $raw ? json_decode($raw, true) : null;
+        $res = trim((string)($j['candidates'][0]['content']['parts'][0]['text'] ?? ''), " \t\n\r\"'“”");
+        if ($res !== '') break;
+        $msg = $j['error']['message'] ?? ('Respuesta vacía (' . substr((string)$raw, 0, 120) . ')');
+      }
     }
     if ($res === '') out(['err' => $msg]);
     out(['text' => $res]);
