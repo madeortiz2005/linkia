@@ -19,6 +19,8 @@ L.renderProfile = (c, products, o = {}) => {
     banner: () => {
       const hs = th.headerStyle || 'normal';
       if (hs === 'hero') return `<div class="ban ban-hero"><div class="lg lg-hero" style="${c.logo ? `background-image:url(${c.logo})` : ''}">${c.logo ? '' : ini}</div></div><div class="nm"><h2>${E(c.name)}</h2><p>${E(c.tagline)}</p></div>`;
+      if (hs === 'banner-card') return `<div class="ban ban-card" style="${c.banner ? `background-image:url(${c.banner})` : ''}"></div><div class="nm"><h2>${E(c.name)}</h2><p>${E(c.tagline)}</p></div>`;
+      if (hs === 'banner-left') return `<div class="ban ban-card ban-left" style="${c.banner ? `background-image:url(${c.banner})` : ''}"><div class="lg lg-left" style="${c.logo ? `background-image:url(${c.logo})` : ''}">${c.logo ? '' : ini}</div></div><div class="nm"><h2>${E(c.name)}</h2><p>${E(c.tagline)}</p></div>`;
       return `<div class="ban ${hs === 'banner-lg' ? 'ban-lg' : ''}" style="${c.banner ? `background-image:url(${c.banner})` : ''}"><div class="lg ${hs === 'banner-lg' ? 'lg-sm' : ''}" style="${c.logo ? `background-image:url(${c.logo})` : ''}">${c.logo ? '' : ini}</div></div><div class="nm"><h2>${E(c.name)}</h2><p>${E(c.tagline)}</p></div>`;
     },
     links: () => c.links.length ? `<div class="bk">${c.links.map(l => `<a class="lk" href="${E(l.url)}" target="_blank" rel="noopener" data-track="clic" data-ref="${E(l.title)}">${l.icon ? l.icon + ' ' : ''}${E(l.title)}</a>`).join('')}</div>` : '',
