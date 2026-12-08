@@ -330,7 +330,10 @@ switch ($a) {
     }
     $j = $raw ? json_decode($raw, true) : null;
     $res = trim((string)($j['candidates'][0]['content']['parts'][0]['text'] ?? ''), " \t\n\r\"'“”");
-    if ($res === '') out(['err' => 'No se pudo generar el texto con IA. Verifica tu API key.']);
+    if ($res === '') {
+      $msg = $j['error']['message'] ?? 'No se pudo generar el texto con IA. Verifica tu API key.';
+      out(['err' => $msg]);
+    }
     out(['text' => $res]);
   }
 
