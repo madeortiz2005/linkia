@@ -20,6 +20,12 @@
     <label>Imagen de fondo personalizada</label><div class="row"><input type="file" accept="image/*" data-img="theme.bgImage" style="flex:1"><button class="btn ghost sm" data-clear="theme.bgImage">Quitar</button></div><div style="height:12px"></div></details>
 
   <details><summary>Banner principal y logotipo</summary>
+    <label>Estructura del encabezado</label>
+    <div class="opts" data-opt="theme.headerStyle" style="margin-bottom:6px">
+      <div class="opt" data-v="normal">Clásico</div>
+      <div class="opt" data-v="banner-lg">Banner grande</div>
+      <div class="opt" data-v="hero">Foto gigante</div>
+    </div>
     <label>Nombre del emprendimiento</label><input data-bind="name"><label>Eslogan</label><input data-bind="tagline">
     <label>Logotipo</label><input type="file" accept="image/*" data-img="logo"><label>Imagen de banner</label><input type="file" accept="image/*" data-img="banner"><div style="height:12px"></div></details>
   <details><summary>Enlaces principales</summary><div id="links" style="margin-top:8px"></div><button class="btn sm" id="addl">+ Agregar enlace</button><div style="height:12px"></div></details>
@@ -48,6 +54,7 @@
 <script>
 const u = L.layout('bio'), $ = id => document.getElementById(id), pg = L.page(u.id), c = pg.draft, ps = L.products(u.id);
 const BN = { banner: 'Banner principal y logotipo', links: 'Enlaces principales', socials: 'Iconos de redes sociales', products: 'Productos', contact: 'Contacto', gallery: 'Galería de imágenes', video: 'Videos / publicaciones', spacer: 'Espaciador' };
+c.theme.headerStyle = c.theme.headerStyle || 'normal';
 c.blocks = (c.blocks || []).filter(b => b.type !== 'about');
 c.galleryLayout = c.galleryLayout || 'grid';
 const get = (p) => p.split('.').reduce((o, k) => o[k], c), set = (p, v) => { const k = p.split('.'), l = k.pop(); k.reduce((o, x) => o[x], c)[l] = v; };

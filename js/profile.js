@@ -16,7 +16,11 @@ L.renderProfile = (c, products, o = {}) => {
     return `<a class="lk" href="${E(u)}" target="_blank" rel="noopener">▶ Ver publicación</a>`;
   };
   const R = {
-    banner: () => `<div class="ban" style="${c.banner ? `background-image:url(${c.banner})` : ''}"><div class="lg" style="${c.logo ? `background-image:url(${c.logo})` : ''}">${c.logo ? '' : ini}</div></div><div class="nm"><h2>${E(c.name)}</h2><p>${E(c.tagline)}</p></div>`,
+    banner: () => {
+      const hs = th.headerStyle || 'normal';
+      if (hs === 'hero') return `<div class="ban ban-hero"><div class="lg lg-hero" style="${c.logo ? `background-image:url(${c.logo})` : ''}">${c.logo ? '' : ini}</div></div><div class="nm"><h2>${E(c.name)}</h2><p>${E(c.tagline)}</p></div>`;
+      return `<div class="ban ${hs === 'banner-lg' ? 'ban-lg' : ''}" style="${c.banner ? `background-image:url(${c.banner})` : ''}"><div class="lg ${hs === 'banner-lg' ? 'lg-sm' : ''}" style="${c.logo ? `background-image:url(${c.logo})` : ''}">${c.logo ? '' : ini}</div></div><div class="nm"><h2>${E(c.name)}</h2><p>${E(c.tagline)}</p></div>`;
+    },
     links: () => c.links.length ? `<div class="bk">${c.links.map(l => `<a class="lk" href="${E(l.url)}" target="_blank" rel="noopener" data-track="clic" data-ref="${E(l.title)}">${l.icon ? l.icon + ' ' : ''}${E(l.title)}</a>`).join('')}</div>` : '',
     socials: () => c.socials.length ? `<div class="bk"><div class="soc">${c.socials.map(s => `<a href="${E(s.url)}" target="_blank" rel="noopener" title="${E((L.NET_NAMES && L.NET_NAMES[s.net]) || s.net)}" aria-label="${E((L.NET_NAMES && L.NET_NAMES[s.net]) || s.net)}" data-track="clic" data-ref="${E(s.net)}">${L.NETS[s.net] || '•'}</a>`).join('')}</div></div>` : '',
     products: () => { const ps = products.filter(p => p.active); return ps.length ? `<div class="bk"><h3>Productos</h3><div class="prods">${ps.slice(0, 6).map(p => `<div class="pp"><img src="${p.img}" alt=""><div><b>${E(p.name)}</b><span class="pr">$${Number(p.price).toFixed(2)}</span><a class="ord" href="${L.wa(c.whatsapp, `Hola ${c.name}, quiero pedir: ${p.name} (ref. $${Number(p.price).toFixed(2)})`)}" target="_blank" rel="noopener" data-track="whatsapp" data-ref="${E(p.name)}">Pedir producto</a></div></div>`).join('')}</div></div>` : ''; },
