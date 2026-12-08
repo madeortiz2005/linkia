@@ -341,6 +341,13 @@ aside.side-nav nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;st
 .seg-tabs button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font:inherit;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
 .seg-tabs button:hover{color:var(--text)}
 .seg-tabs button.on{background:var(--purple);color:#fff;box-shadow:0 3px 10px rgba(126,85,217,.28)}
+@keyframes pfIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pfShine{0%{left:-75%}60%,100%{left:130%}}
+.pubpage .pf .bk{animation:pfIn .42s ease both}
+.pf[data-btn=glass] .lk,.pf[data-btn=glass] .pp a.ord{background:rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.45);color:var(--pf-text)!important}
+.pf[data-btn=outline] .lk,.pf[data-btn=outline] .pp a.ord{background:transparent;border:2px solid var(--pf-color);color:var(--pf-color)!important;box-shadow:none}
+.pf[data-pulse=on] .bk .lk:first-child{position:relative;overflow:hidden}
+.pf[data-pulse=on] .bk .lk:first-child::after{content:"";position:absolute;top:0;left:-75%;width:50%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.4),transparent);animation:pfShine 3.2s ease-in-out infinite}
 .cal-wrap{position:relative}
 .cal-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1.5px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(126,85,217,.06)}
 .cal-btn:hover{border-color:var(--purple)}

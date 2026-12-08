@@ -37,7 +37,7 @@ L.renderProfile = (c, products, o = {}) => {
     video: () => { const vs = c.videos.filter(u => String(u || '').trim()); return vs.length ? `<div class="bk"><h3>Videos</h3>${vs.map(embed).join('')}</div>` : ''; },
     spacer: b => `<div style="height:${+(b && b.h) || +c.spacerH || 30}px"></div>`
   };
-  return `<div class="pf ${o.cls || ''}" data-font="${th.font}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type](b) : '').join('')}<a class="wm" href="${o.home || (rootBase || 'index.html')}" target="_blank" rel="noopener"><img src="${o.base || rootBase}img/isotipo.png" alt="">Creado con <b>Linkia</b></a></div>`;
+  return `<div class="pf ${o.cls || ''}" data-font="${th.font}" data-btn="${th.btnStyle || 'solid'}" data-pulse="${th.btnPulse || 'off'}" style="${style}">${c.blocks.filter(b => b.visible).map(b => R[b.type] ? R[b.type](b) : '').join('')}<a class="wm" href="${o.home || (rootBase || 'index.html')}" target="_blank" rel="noopener"><img src="${o.base || rootBase}img/isotipo.png" alt="">Creado con <b>Linkia</b></a></div>`;
 };
 L.bindProfile = (el, track) => el.addEventListener('click', e => { const a = e.target.closest('[data-track]'); if (a && track) L.track(a.dataset.track, a.dataset.ref); });
 
