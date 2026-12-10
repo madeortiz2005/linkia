@@ -60,14 +60,53 @@
 </section>
 <footer class="ft">© 2026 Linkia · Proyecto de tesis UPS · Suroeste de Guayaquil</footer>
 
-<script src="js/store.js"></script><script src="js/profile.js"></script>
-<script>
-const c = L.defaultContent('@tuemprendimiento');
-Object.assign(c, { tagline: 'Crea · Conecta · Crece 💜', whatsapp: '593990000000',
-  links: [{ title: 'Tienda Online', url: '#', icon: '🛍️' }, { title: 'Síguenos en Instagram', url: '#', icon: '📸' }, { title: 'Contáctanos', url: '#', icon: '💬' }],
-  gallery: [L.emoji('🪴', '#F3D9DF', '#E9C3CC'), L.emoji('🌸', '#E8B9C4', '#D996A7'), L.emoji('🌿', '#D9E5D2', '#bcd2b0')] });
-c.theme.template = 'cuarzo'; c.theme.color = '#7E55D9';
-c.blocks.forEach(b => b.visible = ['banner', 'links', 'gallery'].includes(b.type));
-document.getElementById('mock').innerHTML = L.renderProfile(c, [], { cls: 'soft' });
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+
+const cv = document.getElementById('hero3d');
+const renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+camera.position.set(0, 0.1, 4.2);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.35));
+const dir = new THREE.DirectionalLight(0xffffff, 1.4); dir.position.set(3, 5, 4); scene.add(dir);
+const fill = new THREE.DirectionalLight(0xd9cdfb, 0.7); fill.position.set(-3, -2, 2); scene.add(fill);
+
+const controls = new OrbitControls(camera, cv);
+controls.enableZoom = false; controls.enablePan = false;
+controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 1.8;
+
+const mtl = new MTLLoader();
+mtl.setPath('img/3d/');
+mtl.load('linkia.mtl', materials => {
+  materials.preload();
+  const obj = new OBJLoader();
+  obj.setMaterials(materials);
+  obj.setPath('img/3d/');
+  obj.load('linkia.obj', model => {
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+    const scale = 2.4 / Math.max(size.x, size.y, size.z);
+    model.scale.setScalar(scale);
+    model.position.sub(center.multiplyScalar(scale));
+    scene.add(model);
+  });
+});
+
+function resize() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (w && h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+}
+resize(); window.addEventListener('resize', resize);
+(function anim() { requestAnimationFrame(anim); controls.update(); renderer.render(scene, camera); })();
 </script>
 </body></html>
