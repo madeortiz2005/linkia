@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_Linkia" targetNamespace="http://linkiaec.com/bpmn">
+  <bpmn:process id="Proceso_Usuario_Linkia" name="Flujo de Usuario en Linkia" isExecutable="false">
+    <bpmn:startEvent id="Start_1" name="Ingresa a linkiaec.com">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:exclusiveGateway id="GW_Cuenta" name="¿Tiene cuenta?">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_NoCuenta</bpmn:outgoing>
+      <bpmn:outgoing>Flow_SiCuenta</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:exclusiveGateway id="GW_Metodo" name="Método de registro">
+      <bpmn:incoming>Flow_NoCuenta</bpmn:incoming>
+      <bpmn:outgoing>Flow_Email</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Google</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_Registro" name="Registrarse con correo y clave">
+      <bpmn:incoming>Flow_Email</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Verificar" name="Activar cuenta desde correo">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Google" name="Continuar con Google">
+      <bpmn:incoming>Flow_Google</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Login" name="Iniciar sesión (Correo o Google)">
+      <bpmn:incoming>Flow_SiCuenta</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="GW_Onboarded" name="¿Eligió plantilla?">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_NoOnb</bpmn:outgoing>
+      <bpmn:outgoing>Flow_SiOnb</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="Task_Onboarding" name="Elegir plantilla inicial (onboarding)">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:incoming>Flow_NoOnb</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Editor" name="Personalizar Link in Bio y Catálogo (con IA)">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:incoming>Flow_SiOnb</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Publicar" name="Publicar página (/u/negocio) y generar QR">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="Task_Stats" name="Consultar Estadísticas por fechas">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="End_1" name="Página publicada y activa">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_1" targetRef="GW_Cuenta"/>
+    <bpmn:sequenceFlow id="Flow_NoCuenta" name="No" sourceRef="GW_Cuenta" targetRef="GW_Metodo"/>
+    <bpmn:sequenceFlow id="Flow_SiCuenta" name="Sí" sourceRef="GW_Cuenta" targetRef="Task_Login"/>
+    <bpmn:sequenceFlow id="Flow_Email" name="Correo" sourceRef="GW_Metodo" targetRef="Task_Registro"/>
+    <bpmn:sequenceFlow id="Flow_Google" name="Google" sourceRef="GW_Metodo" targetRef="Task_Google"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Registro" targetRef="Task_Verificar"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Verificar" targetRef="Task_Onboarding"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Google" targetRef="Task_Onboarding"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_Login" targetRef="GW_Onboarded"/>
+    <bpmn:sequenceFlow id="Flow_NoOnb" name="No" sourceRef="GW_Onboarded" targetRef="Task_Onboarding"/>
+    <bpmn:sequenceFlow id="Flow_SiOnb" name="Sí" sourceRef="GW_Onboarded" targetRef="Task_Editor"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Onboarding" targetRef="Task_Editor"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_Editor" targetRef="Task_Publicar"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Publicar" targetRef="Task_Stats"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_Stats" targetRef="End_1"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Proceso_Usuario_Linkia">
+      <bpmndi:BPMNShape id="Start_1_di" bpmnElement="Start_1"><dc:Bounds x="100" y="232" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Cuenta_di" bpmnElement="GW_Cuenta" isMarkerVisible="true"><dc:Bounds x="195" y="225" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Metodo_di" bpmnElement="GW_Metodo" isMarkerVisible="true"><dc:Bounds x="305" y="135" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Registro_di" bpmnElement="Task_Registro"><dc:Bounds x="410" y="60" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Verificar_di" bpmnElement="Task_Verificar"><dc:Bounds x="580" y="60" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Google_di" bpmnElement="Task_Google"><dc:Bounds x="410" y="175" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Login_di" bpmnElement="Task_Login"><dc:Bounds x="300" y="310" width="130" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Onboarded_di" bpmnElement="GW_Onboarded" isMarkerVisible="true"><dc:Bounds x="485" y="320" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Onboarding_di" bpmnElement="Task_Onboarding"><dc:Bounds x="760" y="160" width="140" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Editor_di" bpmnElement="Task_Editor"><dc:Bounds x="950" y="220" width="150" height="75"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Publicar_di" bpmnElement="Task_Publicar"><dc:Bounds x="1150" y="220" width="150" height="75"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Stats_di" bpmnElement="Task_Stats"><dc:Bounds x="1350" y="220" width="140" height="75"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_1_di" bpmnElement="End_1"><dc:Bounds x="1540" y="239" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><di:waypoint x="136" y="250"/><di:waypoint x="195" y="250"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoCuenta_di" bpmnElement="Flow_NoCuenta"><di:waypoint x="220" y="225"/><di:waypoint x="220" y="160"/><di:waypoint x="305" y="160"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SiCuenta_di" bpmnElement="Flow_SiCuenta"><di:waypoint x="220" y="275"/><di:waypoint x="220" y="345"/><di:waypoint x="300" y="345"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Email_di" bpmnElement="Flow_Email"><di:waypoint x="330" y="135"/><di:waypoint x="330" y="95"/><di:waypoint x="410" y="95"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Google_di" bpmnElement="Flow_Google"><di:waypoint x="330" y="185"/><di:waypoint x="330" y="210"/><di:waypoint x="410" y="210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><di:waypoint x="540" y="95"/><di:waypoint x="580" y="95"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><di:waypoint x="710" y="95"/><di:waypoint x="830" y="95"/><di:waypoint x="830" y="160"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><di:waypoint x="540" y="210"/><di:waypoint x="760" y="210"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><di:waypoint x="430" y="345"/><di:waypoint x="485" y="345"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoOnb_di" bpmnElement="Flow_NoOnb"><di:waypoint x="510" y="320"/><di:waypoint x="510" y="260"/><di:waypoint x="830" y="260"/><di:waypoint x="830" y="230"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SiOnb_di" bpmnElement="Flow_SiOnb"><di:waypoint x="535" y="345"/><di:waypoint x="1025" y="345"/><di:waypoint x="1025" y="295"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><di:waypoint x="900" y="195"/><di:waypoint x="1025" y="195"/><di:waypoint x="1025" y="220"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><di:waypoint x="1100" y="257"/><di:waypoint x="1150" y="257"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><di:waypoint x="1300" y="257"/><di:waypoint x="1350" y="257"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><di:waypoint x="1490" y="257"/><di:waypoint x="1540" y="257"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

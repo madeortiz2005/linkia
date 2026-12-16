@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_Registro_Linkia" targetNamespace="http://linkiaec.com/bpmn">
+  <bpmn:process id="Proceso_Registro_Linkia" name="Registro de Usuarios en Linkia" isExecutable="false">
+    <bpmn:startEvent id="Start_Reg" name="Ingresa a /registro">
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:exclusiveGateway id="GW_Metodo" name="¿Método de registro?">
+      <bpmn:incoming>F1</bpmn:incoming>
+      <bpmn:outgoing>F_Correo</bpmn:outgoing>
+      <bpmn:outgoing>F_Google</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="T_Form" name="Completar formulario (nombres, correo, clave)">
+      <bpmn:incoming>F_Correo</bpmn:incoming>
+      <bpmn:outgoing>F2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_Guardar" name="Crear usuario pendiente en MySQL">
+      <bpmn:incoming>F2</bpmn:incoming>
+      <bpmn:outgoing>F3</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_Mail" name="Enviar correo de verificación (SMTP)">
+      <bpmn:incoming>F3</bpmn:incoming>
+      <bpmn:outgoing>F4</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_Activar" name="Abrir enlace y activar cuenta (/verificar)">
+      <bpmn:incoming>F4</bpmn:incoming>
+      <bpmn:outgoing>F5</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_G1" name="Pulsar Continuar con Google">
+      <bpmn:incoming>F_Google</bpmn:incoming>
+      <bpmn:outgoing>F6</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_G2" name="Validar token OAuth y crear cuenta activa">
+      <bpmn:incoming>F6</bpmn:incoming>
+      <bpmn:outgoing>F7</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="GW_Fin">
+      <bpmn:incoming>F5</bpmn:incoming>
+      <bpmn:incoming>F7</bpmn:incoming>
+      <bpmn:outgoing>F8</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="End_Reg" name="Usuario registrado y con sesión activa">
+      <bpmn:incoming>F8</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_Reg" targetRef="GW_Metodo"/>
+    <bpmn:sequenceFlow id="F_Correo" name="Correo y clave" sourceRef="GW_Metodo" targetRef="T_Form"/>
+    <bpmn:sequenceFlow id="F_Google" name="Google" sourceRef="GW_Metodo" targetRef="T_G1"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="T_Form" targetRef="T_Guardar"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="T_Guardar" targetRef="T_Mail"/>
+    <bpmn:sequenceFlow id="F4" sourceRef="T_Mail" targetRef="T_Activar"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="T_Activar" targetRef="GW_Fin"/>
+    <bpmn:sequenceFlow id="F6" sourceRef="T_G1" targetRef="T_G2"/>
+    <bpmn:sequenceFlow id="F7" sourceRef="T_G2" targetRef="GW_Fin"/>
+    <bpmn:sequenceFlow id="F8" sourceRef="GW_Fin" targetRef="End_Reg"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Reg">
+    <bpmndi:BPMNPlane id="BPMNPlane_Reg" bpmnElement="Proceso_Registro_Linkia">
+      <bpmndi:BPMNShape id="Start_Reg_di" bpmnElement="Start_Reg"><dc:Bounds x="100" y="182" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Metodo_di" bpmnElement="GW_Metodo" isMarkerVisible="true"><dc:Bounds x="195" y="175" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Form_di" bpmnElement="T_Form"><dc:Bounds x="310" y="70" width="140" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Guardar_di" bpmnElement="T_Guardar"><dc:Bounds x="500" y="70" width="140" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Mail_di" bpmnElement="T_Mail"><dc:Bounds x="690" y="70" width="140" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Activar_di" bpmnElement="T_Activar"><dc:Bounds x="880" y="70" width="140" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_G1_di" bpmnElement="T_G1"><dc:Bounds x="310" y="250" width="140" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_G2_di" bpmnElement="T_G2"><dc:Bounds x="500" y="250" width="150" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Fin_di" bpmnElement="GW_Fin" isMarkerVisible="true"><dc:Bounds x="1075" y="175" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Reg_di" bpmnElement="End_Reg"><dc:Bounds x="1182" y="182" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="136" y="200"/><di:waypoint x="195" y="200"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Correo_di" bpmnElement="F_Correo"><di:waypoint x="220" y="175"/><di:waypoint x="220" y="105"/><di:waypoint x="310" y="105"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Google_di" bpmnElement="F_Google"><di:waypoint x="220" y="225"/><di:waypoint x="220" y="285"/><di:waypoint x="310" y="285"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2"><di:waypoint x="450" y="105"/><di:waypoint x="500" y="105"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3"><di:waypoint x="640" y="105"/><di:waypoint x="690" y="105"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4"><di:waypoint x="830" y="105"/><di:waypoint x="880" y="105"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5"><di:waypoint x="1020" y="105"/><di:waypoint x="1100" y="105"/><di:waypoint x="1100" y="175"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_di" bpmnElement="F6"><di:waypoint x="450" y="285"/><di:waypoint x="500" y="285"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7"><di:waypoint x="650" y="285"/><di:waypoint x="1100" y="285"/><di:waypoint x="1100" y="225"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8"><di:waypoint x="1125" y="200"/><di:waypoint x="1182" y="200"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

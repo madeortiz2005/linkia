@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_Uso_Linkia" targetNamespace="http://linkiaec.com/bpmn">
+  <bpmn:process id="Proceso_Uso_Linkia" name="Uso de la Plataforma Linkia" isExecutable="false">
+    <bpmn:startEvent id="Start_Uso" name="Usuario autenticado inicia sesión">
+      <bpmn:outgoing>U1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:exclusiveGateway id="GW_Onb" name="¿Ya eligió plantilla inicial?">
+      <bpmn:incoming>U1</bpmn:incoming>
+      <bpmn:outgoing>U_NoOnb</bpmn:outgoing>
+      <bpmn:outgoing>U_SiOnb</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="T_Onb" name="Elegir plantilla inicial (/onboarding)">
+      <bpmn:incoming>U_NoOnb</bpmn:incoming>
+      <bpmn:outgoing>U2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_Bio" name="Personalizar Link in Bio (diseño, bloques, enlaces, IA)">
+      <bpmn:incoming>U2</bpmn:incoming>
+      <bpmn:incoming>U_SiOnb</bpmn:incoming>
+      <bpmn:outgoing>U3</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_Cat" name="Gestionar Catálogo de productos (con IA)">
+      <bpmn:incoming>U3</bpmn:incoming>
+      <bpmn:outgoing>U4</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_Pub" name="Publicar página (/u/negocio) y generar QR">
+      <bpmn:incoming>U4</bpmn:incoming>
+      <bpmn:outgoing>U5</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_Stats" name="Consultar Estadísticas por fechas y exportar">
+      <bpmn:incoming>U5</bpmn:incoming>
+      <bpmn:outgoing>U6</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="End_Uso" name="Página pública activa y gestionada">
+      <bpmn:incoming>U6</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="U1" sourceRef="Start_Uso" targetRef="GW_Onb"/>
+    <bpmn:sequenceFlow id="U_NoOnb" name="No" sourceRef="GW_Onb" targetRef="T_Onb"/>
+    <bpmn:sequenceFlow id="U_SiOnb" name="Sí" sourceRef="GW_Onb" targetRef="T_Bio"/>
+    <bpmn:sequenceFlow id="U2" sourceRef="T_Onb" targetRef="T_Bio"/>
+    <bpmn:sequenceFlow id="U3" sourceRef="T_Bio" targetRef="T_Cat"/>
+    <bpmn:sequenceFlow id="U4" sourceRef="T_Cat" targetRef="T_Pub"/>
+    <bpmn:sequenceFlow id="U5" sourceRef="T_Pub" targetRef="T_Stats"/>
+    <bpmn:sequenceFlow id="U6" sourceRef="T_Stats" targetRef="End_Uso"/>
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Uso">
+    <bpmndi:BPMNPlane id="BPMNPlane_Uso" bpmnElement="Proceso_Uso_Linkia">
+      <bpmndi:BPMNShape id="Start_Uso_di" bpmnElement="Start_Uso"><dc:Bounds x="100" y="172" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Onb_di" bpmnElement="GW_Onb" isMarkerVisible="true"><dc:Bounds x="195" y="165" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Onb_di" bpmnElement="T_Onb"><dc:Bounds x="305" y="70" width="145" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Bio_di" bpmnElement="T_Bio"><dc:Bounds x="505" y="152" width="160" height="76"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Cat_di" bpmnElement="T_Cat"><dc:Bounds x="715" y="152" width="150" height="76"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Pub_di" bpmnElement="T_Pub"><dc:Bounds x="915" y="152" width="150" height="76"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Stats_di" bpmnElement="T_Stats"><dc:Bounds x="1115" y="152" width="150" height="76"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Uso_di" bpmnElement="End_Uso"><dc:Bounds x="1315" y="172" width="36" height="36"/></bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="U1_di" bpmnElement="U1"><di:waypoint x="136" y="190"/><di:waypoint x="195" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_NoOnb_di" bpmnElement="U_NoOnb"><di:waypoint x="220" y="165"/><di:waypoint x="220" y="105"/><di:waypoint x="305" y="105"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U_SiOnb_di" bpmnElement="U_SiOnb"><di:waypoint x="245" y="190"/><di:waypoint x="505" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U2_di" bpmnElement="U2"><di:waypoint x="450" y="105"/><di:waypoint x="585" y="105"/><di:waypoint x="585" y="152"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U3_di" bpmnElement="U3"><di:waypoint x="665" y="190"/><di:waypoint x="715" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U4_di" bpmnElement="U4"><di:waypoint x="865" y="190"/><di:waypoint x="915" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U5_di" bpmnElement="U5"><di:waypoint x="1065" y="190"/><di:waypoint x="1115" y="190"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="U6_di" bpmnElement="U6"><di:waypoint x="1265" y="190"/><di:waypoint x="1315" y="190"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
