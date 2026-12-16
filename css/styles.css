@@ -82,7 +82,9 @@ footer.ft{background:var(--navy);color:#b8bad4;text-align:center;padding:28px}
 .auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
 .auth .side{background:linear-gradient(160deg,var(--navy),#3a2f78);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:center}
 .auth .side h2{font-size:2rem}
-.auth .main{display:flex;align-items:center;justify-content:center;padding:32px}
+.auth .main{position:relative;display:flex;align-items:center;justify-content:center;padding:32px}
+.auth-x{position:absolute;top:20px;right:20px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:var(--card);border:1px solid var(--border);font-size:1.05rem;line-height:1;transition:background .15s,color .15s;z-index:5}
+.auth-x:hover{background:var(--soft);color:var(--purple)}
 .auth form,.auth .panel{width:100%;max-width:420px}
 .auth h1{font-size:1.7rem}
 .hint{background:rgba(217,150,167,.18);border:1px dashed var(--rose);padding:10px 12px;border-radius:10px;font-size:.85rem;margin:14px 0}
