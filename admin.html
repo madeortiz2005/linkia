@@ -1,71 +1,146 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="img/isotipo.png"><title>Administración – Linkia</title><link rel="stylesheet" href="css/styles.css"></head>
-<body><main>
-<div class="page-h"><span class="pgicon">🛡️</span><div><h1 style="margin:0">Panel Administrativo</h1><span class="muted">Gestión de usuarios, pagos, moderación y apariencia de la portada.</span></div><span class="spacer"></span><a class="btn ghost" href="inicio">← Volver al inicio</a></div>
+<link rel="icon" type="image/png" href="img/isotipo.png"><title>Admin – Linkia</title><link rel="stylesheet" href="css/styles.css">
+<style>
+  .adm-grid{display:grid;grid-template-columns:1.85fr 1fr;gap:18px;margin-top:18px}
+  .adm-qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .adm-qa button{border:1px solid var(--border);background:var(--bg);border-radius:14px;padding:16px 10px;cursor:pointer;font:inherit;font-size:.82rem;font-weight:600;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
+  .adm-qa button:hover{border-color:var(--purple);background:var(--soft);color:var(--purple)}
+  .adm-qa span{font-size:1.3rem}
+  .adm-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
+  .st-act{background:#dcfce7;color:#15803d}.st-pen{background:#fef3c7;color:#b45309}.st-sus{background:#fee2e2;color:#b91c1c}
+  .pg-pag{background:#ede9fe;color:#6d28d9}.pg-pen{background:#fef3c7;color:#b45309}.pg-gra{background:#f1f5f9;color:#475569}
+  @media(max-width:1050px){.adm-grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<aside class="side-nav" id="sidebar">
+  <a class="logo" href="admin">Linkia</a>
+  <nav style="margin-top:10px">
+    <a href="#top" class="active" data-nav="top">🏠 Dashboard</a>
+    <a href="#secUsers" data-nav="secUsers">👥 Usuarios</a>
+    <a href="#secUsers" data-nav="pagos">💳 Pagos</a>
+    <a href="#secLand" data-nav="secLand">🎨 Config. de Landing</a>
+    <a href="#secMod" data-nav="secMod">🛡️ Moderación</a>
+    <a href="inicio">← Volver a mi panel</a>
+  </nav>
+  <div class="helpbox">✦<b>Linkia Admin</b>Conecta, comparte y vende en un solo link.</div>
+  <div class="suser" style="margin-top:10px"><div class="av">A</div><span style="flex:1">Admin Linkia<small style="display:block;opacity:.75;font-size:.72rem">Administrador</small></span></div>
+</aside>
 
-<div class="grid g4" id="kpis"></div>
-
-<div class="card" style="margin-top:18px">
-  <div class="row" style="margin-bottom:12px">
-    <h3 style="margin:0">👥 Usuarios y Pagos</h3><span class="spacer"></span>
-    <input id="q" placeholder="Buscar por nombre o correo..." style="width:220px">
-    <select id="fEst" style="width:auto"><option value="">Estado: Todos</option><option value="activo">Activos</option><option value="pendiente">Pendientes</option><option value="suspendido">Suspendidos</option></select>
-    <select id="fPag" style="width:auto"><option value="">Pago: Todos</option><option value="pagado">Pagado</option><option value="pendiente">Pendiente</option><option value="gratis">Gratis</option></select>
+<main class="content" id="top">
+  <div class="topbar">
+    <button id="burger" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    <div class="search"><input id="qTop" placeholder="Buscar usuarios, pagos o enlaces..."></div>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" onclick="L.logout()">Cerrar sesión</button>
   </div>
-  <div style="overflow:auto"><table><thead class="thead"><tr><th>Usuario</th><th>Correo</th><th>Estado</th><th>Plan / Pago</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="tb"></tbody></table></div>
-</div>
 
-<div class="card" style="margin-top:18px">
-  <h3 style="margin:0 0 12px">🎨 Personalización de la Página de Inicio (Landing)</h3>
-  <div class="grid g3">
-    <div><label>Tipografía de portada</label><select id="lFont"><option>Moderna</option><option>Elegante</option><option>Bootzy</option><option>Stabilo</option><option>Vilone</option></select></div>
-    <div><label>Tema de temporada</label><select id="lTheme"><option value="normal">Normal (Linkia)</option><option value="navidad">Navidad 🎄</option><option value="valentin">San Valentín 💖</option><option value="promo">Cyber / Promo ⚡</option></select></div>
-    <div><label>Banner promocional superior</label><input id="lTxt" placeholder="Ej. ¡Descuento especial de Navidad!"></div>
+  <div style="margin-bottom:16px">
+    <h1 style="margin:0;font-size:1.7rem">¡Bienvenida, Admin!</h1>
+    <span class="muted">Aquí tienes un resumen general del rendimiento de Linkia.</span>
   </div>
-  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="lShow"> Mostrar banner promocional en la portada</label>
-  <div class="row" style="margin-top:14px">
-    <button class="btn" id="lSave">Guardar y publicar portada</button>
-    <button class="btn ghost" id="lReset">Restablecer predeterminados</button>
-  </div>
-</div>
 
-<div class="modal" id="m"><div class="box"><h2 id="mt"></h2><div id="mb"></div><div class="err" id="me"></div><div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn ghost" onclick="document.getElementById('m').classList.remove('open')">Cancelar</button><button class="btn" id="mok">Confirmar</button></div></div></div>
+  <div class="grid g3" id="kpis"></div>
+
+  <div class="adm-grid">
+    <div class="card">
+      <div class="row"><h3 style="margin:0">📈 Actividad y crecimiento</h3><span class="spacer"></span><span class="muted" style="font-size:.82rem">Registros recientes</span></div>
+      <canvas id="admCh" style="width:100%;height:210px;display:block;margin-top:10px"></canvas>
+    </div>
+
+    <div class="card" id="secLand">
+      <h3 style="margin:0 0 12px">🎨 Personalización de la Landing</h3>
+      <label style="margin-top:4px">Tipografía actual</label>
+      <select id="lFont"><option>Moderna</option><option>Elegante</option><option>Bootzy</option><option>Stabilo</option><option>Vilone</option></select>
+      <label>Tema de temporada</label>
+      <select id="lTheme"><option value="normal">Normal (Linkia)</option><option value="navidad">Modo navideño 🎄</option><option value="valentin">San Valentín 💖</option><option value="promo">Cyber / Promo ⚡</option></select>
+      <label>Banner promocional</label>
+      <input id="lTxt" placeholder="¡Celebra tus ideas con Linkia!">
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="lShow"> Mostrar banner en portada</label>
+      <div class="row" style="margin-top:14px;gap:8px">
+        <button class="btn sm" id="lSave" style="flex:1">Guardar cambios</button>
+        <button class="btn ghost sm" id="lReset">Restablecer</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="adm-grid" id="secUsers">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px;gap:8px">
+        <h3 style="margin:0">👥 Usuarios recientes</h3><span class="spacer"></span>
+        <input id="q" placeholder="Buscar usuario..." style="width:170px;padding:6px 10px;font-size:.82rem">
+        <select id="fEst" style="width:auto;padding:6px 10px;font-size:.82rem"><option value="">Todos los estados</option><option value="activo">Activos</option><option value="pendiente">Pendientes</option><option value="suspendido">Suspendidos</option></select>
+        <select id="fPag" style="width:auto;padding:6px 10px;font-size:.82rem"><option value="">Todos los pagos</option><option value="pagado">Pagado</option><option value="pendiente">Pendiente</option><option value="gratis">Gratis</option></select>
+      </div>
+      <div style="overflow:auto"><table><thead class="thead"><tr><th>Usuario</th><th>Correo</th><th>Estado</th><th>Pago</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="tb"></tbody></table></div>
+    </div>
+
+    <div class="card" id="secMod">
+      <h3 style="margin:0">🛡️ Acciones rápidas</h3>
+      <p class="muted" style="font-size:.8rem;margin:4px 0 8px">Selecciona un usuario de la tabla o usa los accesos directos:</p>
+      <div class="adm-qa">
+        <button type="button" onclick="pickUser('pw')"><span>🔑</span>Resetear contraseña</button>
+        <button type="button" onclick="pickUser('sus')"><span>🚫</span>Suspender cuenta</button>
+        <button type="button" onclick="pickUser('del')"><span>🗑</span>Eliminar cuenta</button>
+        <button type="button" onclick="document.getElementById('secLand').scrollIntoView({behavior:'smooth'})"><span>⚙️</span>Configurar landing</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="m"><div class="box"><h2 id="mt"></h2><div id="mb"></div><div class="err" id="me"></div><div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn ghost" onclick="document.getElementById('m').classList.remove('open')">Cancelar</button><button class="btn" id="mok">Confirmar</button></div></div></div>
+</main>
+
 <script src="js/store.js"></script><script src="js/ui.js"></script>
 <script>
-const u = L.layout('inicio'), $ = id => document.getElementById(id);
+const u = L.require(); L.applyTheme();
+const $ = id => document.getElementById(id);
 if (u.rol !== 'admin' && u.email !== 'madeortiz2005@gmail.com') { location.href = 'inicio'; throw new Error('forbidden'); }
 let users = [], onOk = null;
 
 async function load() {
   const r = await L.call('admin_stats');
   if (r.err) return L.toast(r.err);
-  const k = r.kpis;
+  const k = r.kpis; users = r.users || [];
+  const days14 = Array.from({ length: 14 }, (_, i) => { const d = new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10); return users.filter(x => String(x.creado_en).startsWith(d)).length; });
   $('kpis').innerHTML =
-    `<div class="card kpi"><div><div class="n">${k.total}</div><div class="l">Usuarios totales (+${k.new7 || 0} últimos 7d)</div></div></div>` +
-    `<div class="card kpi"><div><div class="n">$${Number(k.revenue).toFixed(2)}</div><div class="l">Ingresos confirmados</div></div></div>` +
-    `<div class="card kpi"><div><div class="n">${k.pend_cnt || 0}</div><div class="l">Pagos pendientes ($${Number(k.pend_amt).toFixed(2)})</div></div></div>` +
-    `<div class="card kpi"><div><div class="n">${r.users.filter(x => x.estado === 'activo').length}</div><div class="l">Cuentas activas</div></div></div>`;
-  users = r.users;
+    L.kpi('👥', 'Usuarios registrados', +k.total, days14, +k.new7 || 0, '#7E55D9') +
+    `<div class="card kpi"><span class="ic">$</span><div><div class="n">$${Number(k.revenue).toFixed(2)}</div><div class="l">Ingresos generados</div><div class="up">Confirmados</div></div>${L.spark([2,4,3,6,5,8,9], '#7E55D9')}</div>` +
+    `<div class="card kpi"><span class="ic rose">⏳</span><div><div class="n">$${Number(k.pend_amt).toFixed(2)}</div><div class="l">Pagos pendientes (${k.pend_cnt || 0})</div><div class="up" style="color:#b45309">Por confirmar</div></div>${L.spark([1,2,1,3,2,1,2], '#e0a030')}</div>`;
   if (r.landing) { $('lFont').value = r.landing.font || 'Moderna'; $('lTheme').value = r.landing.theme || 'normal'; $('lTxt').value = r.landing.bannerText || ''; $('lShow').checked = !!r.landing.showBanner; }
-  render();
+  drawChart(days14); render();
+}
+
+function drawChart(vals) {
+  const cv = $('admCh'), W = cv.width = cv.clientWidth * 2, H = cv.height = 420, x = cv.getContext('2d'), mx = Math.max(4, ...vals) * 1.2, PL = 50;
+  x.font = '20px Segoe UI,sans-serif';
+  for (let i = 0; i <= 3; i++) { const y = 20 + (H - 60) * i / 3; x.strokeStyle = '#ece8f8'; x.beginPath(); x.moveTo(PL, y); x.lineTo(W, y); x.stroke(); x.fillStyle = '#6b6f87'; x.fillText(Math.round(mx * (1 - i / 3)), 6, y + 6); }
+  const pts = vals.map((v, i) => [PL + (W - PL - 20) * i / Math.max(1, vals.length - 1), 20 + (H - 60) * (1 - v / mx)]);
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(126,85,217,.32)'); g.addColorStop(1, 'rgba(126,85,217,0)');
+  x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]));
+  x.lineTo(pts[pts.length - 1][0], H - 40); x.lineTo(PL, H - 40); x.fillStyle = g; x.fill();
+  x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]));
+  x.strokeStyle = '#7E55D9'; x.lineWidth = 4; x.stroke();
+  pts.forEach(p => { x.fillStyle = '#7E55D9'; x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fill(); });
 }
 
 function render() {
-  const q = $('q').value.trim().toLowerCase(), fe = $('fEst').value, fp = $('fPag').value;
+  const q = ($('q').value || $('qTop').value).trim().toLowerCase(), fe = $('fEst').value, fp = $('fPag').value;
   const list = users.filter(x => (!q || (x.nombres + ' ' + x.apellidos + ' ' + x.email).toLowerCase().includes(q)) && (!fe || x.estado === fe) && (!fp || x.pago_estado === fp));
   $('tb').innerHTML = list.map(x => {
     const isAdm = x.rol === 'admin' || x.email === 'madeortiz2005@gmail.com';
+    const ini = L.esc(((x.nombres || '?')[0] + (x.apellidos || '')[0]).toUpperCase());
+    const stC = x.estado === 'activo' ? 'st-act' : x.estado === 'suspendido' ? 'st-sus' : 'st-pen';
+    const pgC = x.pago_estado === 'pagado' ? 'pg-pag' : x.pago_estado === 'pendiente' ? 'pg-pen' : 'pg-gra';
     return `<tr>
-      <td><b>${L.esc(x.nombres + ' ' + x.apellidos)}</b>${isAdm ? ' <span class="badge">Admin</span>' : ''}${x.slug ? `<br><small class="muted">/u/${L.esc(x.slug)}</small>` : ''}</td>
-      <td>${L.esc(x.email)}</td>
-      <td><span class="badge" style="background:${x.estado === 'activo' ? '#2e9d6a' : x.estado === 'suspendido' ? '#d64550' : '#e0a030'}">${x.estado}</span></td>
-      <td>${L.esc(x.plan)} · <b>${x.pago_estado}</b> ($${Number(x.pago_monto).toFixed(2)})</td>
+      <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="av" style="width:32px;height:32px;font-size:.75rem">${ini}</div><div><b>${L.esc(x.nombres + ' ' + x.apellidos)}</b>${isAdm ? ' <span class="badge">Admin</span>' : ''}</div></div></td>
+      <td><small>${L.esc(x.email)}</small></td>
+      <td><span class="adm-pill ${stC}">${x.estado}</span></td>
+      <td><span class="adm-pill ${pgC}">${x.pago_estado}</span></td>
       <td><small class="muted">${String(x.creado_en).slice(0, 10)}</small></td>
-      <td><div class="row" style="gap:6px">
-        <button class="btn ghost sm" data-pay="${x.id}">💳 Pago</button>
-        <button class="btn ghost sm" data-pw="${x.id}">🔑 Clave</button>
-        ${isAdm ? '' : `<button class="btn ghost sm" data-sus="${x.id}">${x.estado === 'suspendido' ? 'Activar' : 'Suspender'}</button><button class="btn ghost sm" style="color:#d64550;border-color:#d64550" data-del="${x.id}">🗑</button>`}
+      <td><div class="row" style="gap:2px;flex-wrap:nowrap">
+        <button class="ib" data-pay="${x.id}" title="Confirmar pago">💳</button>
+        <button class="ib" data-pw="${x.id}" title="Resetear clave">🔑</button>
+        ${isAdm ? '' : `<button class="ib" data-sus="${x.id}" title="${x.estado === 'suspendido' ? 'Activar' : 'Suspender'}">${x.estado === 'suspendido' ? '✓' : '🚫'}</button><button class="ib" data-del="${x.id}" title="Eliminar">🗑</button>`}
       </div></td>
     </tr>`;
   }).join('') || '<tr><td colspan="6">Sin resultados.</td></tr>';
@@ -73,62 +148,42 @@ function render() {
 
 function modal(title, html, fn) { $('mt').textContent = title; $('mb').innerHTML = html; $('me').textContent = ''; onOk = fn; $('m').classList.add('open'); }
 $('mok').onclick = async () => { if (onOk) await onOk(); };
-['q', 'fEst', 'fPag'].forEach(id => $(id).oninput = render);
+['q', 'qTop', 'fEst', 'fPag'].forEach(id => $(id).oninput = render);
 
-$('tb').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const x = users.find(u => u.id == (b.dataset.pay || b.dataset.pw || b.dataset.sus || b.dataset.del));
-  if (!x) return;
-  if (b.dataset.pay) {
+function actOn(x, kind) {
+  if (kind === 'pay') {
     modal('Gestionar Pago – ' + x.nombres,
       `<label>Plan</label><select id="mPlan"><option value="gratis">Gratis</option><option value="pro">Pro</option><option value="negocio">Negocio</option></select>
        <label>Estado de pago</label><select id="mPe"><option value="gratis">Gratis</option><option value="pendiente">Pendiente</option><option value="pagado">Pagado</option></select>
        <label>Monto (USD)</label><input id="mMo" type="number" step="0.01" value="${x.pago_monto}">`,
-      async () => {
-        const r = await L.call('admin_pay', { id: x.id, plan: $('mPlan').value, pago_estado: $('mPe').value, pago_monto: +$('mMo').value });
-        if (r.err) return $('me').textContent = r.err;
-        $('m').classList.remove('open'); L.toast('Pago actualizado ✔'); load();
-      });
+      async () => { const r = await L.call('admin_pay', { id: x.id, plan: $('mPlan').value, pago_estado: $('mPe').value, pago_monto: +$('mMo').value }); if (r.err) return $('me').textContent = r.err; $('m').classList.remove('open'); L.toast('Pago actualizado ✔'); load(); });
     $('mPlan').value = x.plan; $('mPe').value = x.pago_estado;
-  }
-  if (b.dataset.pw) {
+  } else if (kind === 'pw') {
     modal('Resetear contraseña – ' + x.email,
-      `<p class="muted">Asigna una contraseña temporal para que el usuario pueda ingresar.</p><label>Nueva contraseña (mín. 6 caracteres)</label><input id="mPw" type="text" placeholder="Ej. Linkia2026!">`,
-      async () => {
-        const r = await L.call('admin_reset_pass', { id: x.id, pass: $('mPw').value });
-        if (r.err) return $('me').textContent = r.err;
-        $('m').classList.remove('open'); L.toast('Contraseña actualizada ✔');
-      });
-  }
-  if (b.dataset.sus) {
+      `<label>Nueva contraseña temporal (mín. 6 caracteres)</label><input id="mPw" type="text" placeholder="Ej. Linkia2026!">`,
+      async () => { const r = await L.call('admin_reset_pass', { id: x.id, pass: $('mPw').value }); if (r.err) return $('me').textContent = r.err; $('m').classList.remove('open'); L.toast('Contraseña actualizada ✔'); });
+  } else if (kind === 'sus') {
     const act = x.estado === 'suspendido' ? 'activate' : 'suspend';
     modal((act === 'suspend' ? 'Suspender cuenta – ' : 'Reactivar cuenta – ') + x.email,
-      act === 'suspend' ? `<label>Motivo de suspensión</label><input id="mMot" placeholder="Ej. Uso fraudulento o spam">` : `<p>La cuenta volverá a estar activa y su perfil público visible.</p>`,
-      async () => {
-        const r = await L.call('admin_moderate', { id: x.id, action: act, motivo: $('mMot') ? $('mMot').value : '' });
-        if (r.err) return $('me').textContent = r.err;
-        $('m').classList.remove('open'); L.toast('Estado actualizado ✔'); load();
-      });
-  }
-  if (b.dataset.del) {
+      act === 'suspend' ? `<label>Motivo de suspensión</label><input id="mMot" placeholder="Ej. Uso fraudulento o spam">` : `<p>La cuenta volverá a estar activa.</p>`,
+      async () => { const r = await L.call('admin_moderate', { id: x.id, action: act, motivo: $('mMot') ? $('mMot').value : '' }); if (r.err) return $('me').textContent = r.err; $('m').classList.remove('open'); L.toast('Estado actualizado ✔'); load(); });
+  } else if (kind === 'del') {
     modal('Eliminar cuenta definitivamente',
-      `<p style="color:#d64550"><b>Acción irreversible:</b> se eliminará a <b>${L.esc(x.email)}</b>, su perfil público, productos y estadísticas.</p><label>Motivo de eliminación</label><input id="mMot" placeholder="Ej. Contenido ilegal o solicitud del usuario">`,
-      async () => {
-        if (!$('mMot').value.trim()) return $('me').textContent = 'Ingresa el motivo para confirmar la eliminación.';
-        const r = await L.call('admin_moderate', { id: x.id, action: 'delete', motivo: $('mMot').value });
-        if (r.err) return $('me').textContent = r.err;
-        $('m').classList.remove('open'); L.toast('Cuenta eliminada ✔'); load();
-      });
+      `<p style="color:#d64550"><b>Acción irreversible:</b> se eliminará a <b>${L.esc(x.email)}</b> y todos sus datos.</p><label>Motivo de eliminación</label><input id="mMot" placeholder="Ej. Contenido ilegal">`,
+      async () => { if (!$('mMot').value.trim()) return $('me').textContent = 'Ingresa el motivo para confirmar.'; const r = await L.call('admin_moderate', { id: x.id, action: 'delete', motivo: $('mMot').value }); if (r.err) return $('me').textContent = r.err; $('m').classList.remove('open'); L.toast('Cuenta eliminada ✔'); load(); });
   }
+}
+window.pickUser = kind => {
+  const opts = users.filter(x => kind === 'pw' || (x.rol !== 'admin' && x.email !== 'madeortiz2005@gmail.com')).map(x => `<option value="${x.id}">${L.esc(x.nombres + ' ' + x.apellidos)} (${L.esc(x.email)})</option>`).join('');
+  modal('Seleccionar usuario', `<label>Usuario</label><select id="mSel">${opts}</select>`, () => { const u2 = users.find(x => x.id == $('mSel').value); if (u2) actOn(u2, kind); });
 };
-
-$('lSave').onclick = async () => {
-  const r = await L.call('admin_landing_save', { font: $('lFont').value, theme: $('lTheme').value, bannerText: $('lTxt').value, showBanner: $('lShow').checked });
-  if (r.err) return L.toast(r.err); L.toast('Portada actualizada ✔');
+$('tb').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = b.dataset.pay ? 'pay' : b.dataset.pw ? 'pw' : b.dataset.sus ? 'sus' : b.dataset.del ? 'del' : '';
+  const x = users.find(u => u.id == (b.dataset.pay || b.dataset.pw || b.dataset.sus || b.dataset.del));
+  if (x && k) actOn(x, k);
 };
-$('lReset').onclick = async () => {
-  const r = await L.call('admin_landing_save', { font: 'Moderna', theme: 'normal', bannerText: '', showBanner: false });
-  if (r.err) return L.toast(r.err); L.toast('Portada restablecida ✔'); load();
-};
+$('lSave').onclick = async () => { const r = await L.call('admin_landing_save', { font: $('lFont').value, theme: $('lTheme').value, bannerText: $('lTxt').value, showBanner: $('lShow').checked }); if (r.err) return L.toast(r.err); L.toast('Portada actualizada ✔'); };
+$('lReset').onclick = async () => { const r = await L.call('admin_landing_save', { font: 'Moderna', theme: 'normal', bannerText: '', showBanner: false }); if (r.err) return L.toast(r.err); L.toast('Portada restablecida ✔'); load(); };
 load();
-</script></main></body></html>
+</script></body></html>
