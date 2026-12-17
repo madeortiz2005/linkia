@@ -343,6 +343,18 @@ aside.side-nav nav a svg{width:20px;height:20px;stroke:currentColor;fill:none;st
 .seg-tabs button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font:inherit;font-size:.88rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s}
 .seg-tabs button:hover{color:var(--text)}
 .seg-tabs button.on{background:var(--purple);color:#fff;box-shadow:0 3px 10px rgba(126,85,217,.28)}
+.promo-bar{background:linear-gradient(90deg,#7E55D9,#D996A7);color:#fff;text-align:center;padding:9px 16px;font-size:.88rem;font-weight:600}
+body.theme-navidad .nav,body.theme-navidad footer.ft{background:#123524}
+body.theme-navidad .promo-bar{background:linear-gradient(90deg,#b91c1c,#15803d)}
+body.theme-navidad .hero{background:linear-gradient(135deg,#f0fdf4,#fef2f2)}
+body.theme-navidad .btn:not(.ghost){background:#b91c1c;border-color:#b91c1c}
+body.theme-valentin .nav,body.theme-valentin footer.ft{background:#4c1d3d}
+body.theme-valentin .promo-bar{background:linear-gradient(90deg,#be185d,#ec4899)}
+body.theme-valentin .hero{background:linear-gradient(135deg,#fdf2f8,#fce7f3)}
+body.theme-valentin .btn:not(.ghost){background:#db2777;border-color:#db2777}
+body.theme-promo .nav,body.theme-promo footer.ft{background:#0f172a}
+body.theme-promo .promo-bar{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+body.theme-promo .btn:not(.ghost){background:#ea580c;border-color:#ea580c}
 @keyframes pfIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes pfShine{0%{left:-75%}60%,100%{left:130%}}
 .pubpage .pf .bk{animation:pfIn .42s ease both}

@@ -3,6 +3,7 @@
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Inicio – Linkia</title><link rel="stylesheet" href="css/styles.css"></head>
 <body><main>
 <div class="page-h"><div><h1 id="hi"></h1><span class="muted">Aquí tienes un resumen de tu actividad en Linkia.</span></div><span class="spacer"></span>
+  <a class="btn ghost" id="admBtn" href="admin" style="display:none">🛡️ Administrar página</a>
   <select id="per" style="width:auto;border-radius:14px"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="60">Últimos 60 días</option></select></div>
 <div class="grid g4" id="kpis"></div>
 <div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);margin-top:18px" id="rows">
@@ -22,6 +23,7 @@
 <script src="js/vendor/qrcode.js"></script><script src="js/store.js"></script><script src="js/ui.js"></script><script src="js/profile.js"></script>
 <script>
 const u = L.layout('inicio'), $ = id => document.getElementById(id), pg = L.page(u.id);
+if (u.rol === 'admin' || u.email === 'madeortiz2005@gmail.com') $('admBtn').style.display = 'inline-flex';
 $('hi').textContent = `¡Hola, ${u.nombres}! 👋`;
 function kp() { const d = +$('per').value, ev = L.events(u.id).filter(e => e.t >= Date.now() - d * 864e5), n = t => ev.filter(e => e.type === t).length, s = t => L.series(ev, t, d);
   $('kpis').innerHTML = L.kpi('👁', 'Visitas a tu página', n('visita'), s('visita'), L.delta('visita', d)) + L.kpi('🛍', 'Clics en enlaces', n('clic'), s('clic'), L.delta('clic', d), '#D996A7', 1) + L.kpi('💬', 'Contactos WhatsApp', n('whatsapp'), s('whatsapp'), L.delta('whatsapp', d)) + L.kpi('▣', 'Escaneos de QR', n('qr'), s('qr'), L.delta('qr', d)); }

@@ -79,10 +79,18 @@ function userRow($id) {
 function userOut($r) {
   return [
     'id' => (string)$r['id'], 'nombres' => $r['nombres'], 'apellidos' => $r['apellidos'], 'email' => $r['email'],
-    'status' => $r['estado'], 'avatar' => $r['avatar'] ?: '', 'theme' => $r['tema'],
+    'status' => $r['estado'], 'rol' => $r['rol'] ?? 'user', 'avatar' => $r['avatar'] ?: '', 'theme' => $r['tema'],
     'notif' => un($r['notif'], ['resumen' => true, 'pedidos' => true, 'novedades' => false]),
     'onboarded' => (bool)$r['onboarded'], 'prefs' => un($r['prefs'], ['cats' => [], 'other' => '']),
   ];
+}
+function requireAdmin() {
+  $id = uid();
+  $r = userRow($id);
+  if (!$r || (($r['rol'] ?? 'user') !== 'admin' && strtolower($r['email']) !== 'madeortiz2005@gmail.com')) {
+    out(['err' => 'Acceso denegado: se requiere rol de administrador.'], 403);
+  }
+  return $id;
 }
 function state($id) {
   global $db;
@@ -177,6 +185,7 @@ switch ($a) {
     $em = strtolower(trim($B['email'] ?? '')); $pw = (string)($B['pass'] ?? '');
     $s = $db->prepare('SELECT * FROM usuarios WHERE email=?'); $s->execute([$em]); $r = $s->fetch();
     if (!$r || !password_verify($pw, $r['clave_hash'])) { usleep(400000); out(['err' => 'Correo o contraseña incorrectos.']); }
+    if ($r['estado'] === 'suspendido') out(['err' => 'Tu cuenta ha sido suspendida. Motivo: ' . ($r['motivo_suspension'] ?: 'Incumplimiento de normas.')]);
     if ($r['estado'] !== 'activo') out(['err' => 'Tu cuenta aún no está activada. Revisa tu correo de verificación.', 'unverified' => true]);
     session_regenerate_id(true); $_SESSION['uid'] = (int)$r['id'];
     out(['state' => state((int)$r['id'])]);
@@ -200,6 +209,7 @@ switch ($a) {
     $s = $db->prepare('SELECT * FROM usuarios WHERE email=?'); $s->execute([$em]); $r = $s->fetch();
     if ($r) {
       $id = (int)$r['id'];
+      if ($r['estado'] === 'suspendido') out(['err' => 'Tu cuenta ha sido suspendida. Motivo: ' . ($r['motivo_suspension'] ?: 'Incumplimiento de normas.')]);
       if ($r['estado'] !== 'activo') $db->prepare("UPDATE usuarios SET estado='activo', token_verif=NULL WHERE id=?")->execute([$id]);
     } else {
       $n = trim((string)($g['given_name'] ?? 'Usuario'));
@@ -289,7 +299,7 @@ switch ($a) {
 
   case 'public': {
     $slug = slugify($_GET['u'] ?? '');
-    $s = $db->prepare('SELECT usuario_id,slug,publicado FROM perfiles WHERE slug=?'); $s->execute([$slug]); $p = $s->fetch();
+    $s = $db->prepare("SELECT p.usuario_id,p.slug,p.publicado FROM perfiles p JOIN usuarios u ON u.id=p.usuario_id WHERE p.slug=? AND u.estado='activo'"); $s->execute([$slug]); $p = $s->fetch();
     if (!$p || !$p['publicado']) out(['page' => null]);
     $pr = $db->prepare('SELECT * FROM productos WHERE usuario_id=? AND activo=1 ORDER BY orden'); $pr->execute([$p['usuario_id']]);
     $products = array_map(fn($x) => ['id' => $x['id'], 'uid' => (string)$p['usuario_id'], 'name' => $x['nombre'], 'price' => (float)$x['precio'],
@@ -347,6 +357,75 @@ switch ($a) {
     }
     if ($res === '') out(['err' => $msg]);
     out(['text' => $res]);
+  }
+
+  case 'landing_config': {
+    $def = ['font' => 'Moderna', 'theme' => 'normal', 'bannerText' => '', 'showBanner' => false];
+    try {
+      $s = $db->query("SELECT valor FROM sitio_config WHERE clave='landing'");
+      $r = $s ? $s->fetch() : null;
+      out(['config' => $r ? (un($r['valor'], $def)) : $def]);
+    } catch (Throwable $e) { out(['config' => $def]); }
+  }
+
+  case 'admin_stats': {
+    requireAdmin();
+    $users = $db->query("SELECT u.id,u.nombres,u.apellidos,u.email,u.estado,u.rol,u.plan,u.pago_estado,u.pago_monto,u.motivo_suspension,u.creado_en,p.slug FROM usuarios u LEFT JOIN perfiles p ON p.usuario_id=u.id ORDER BY u.creado_en DESC")->fetchAll();
+    $kpis = $db->query("SELECT COUNT(*) AS total, SUM(creado_en >= NOW() - INTERVAL 7 DAY) AS new7, COALESCE(SUM(CASE WHEN pago_estado='pagado' THEN pago_monto ELSE 0 END),0) AS revenue, SUM(pago_estado='pendiente') AS pend_cnt, COALESCE(SUM(CASE WHEN pago_estado='pendiente' THEN pago_monto ELSE 0 END),0) AS pend_amt FROM usuarios")->fetch();
+    $def = ['font' => 'Moderna', 'theme' => 'normal', 'bannerText' => '', 'showBanner' => false];
+    $s = $db->query("SELECT valor FROM sitio_config WHERE clave='landing'"); $r = $s ? $s->fetch() : null;
+    out(['kpis' => $kpis, 'users' => $users, 'landing' => $r ? un($r['valor'], $def) : $def]);
+  }
+
+  case 'admin_pay': {
+    requireAdmin();
+    $tid = (int)($B['id'] ?? 0);
+    $pe = in_array($B['pago_estado'] ?? '', ['gratis', 'pendiente', 'pagado'], true) ? $B['pago_estado'] : 'pagado';
+    $plan = mb_substr(trim((string)($B['plan'] ?? 'pro')), 0, 30);
+    $monto = max(0, (float)($B['pago_monto'] ?? 0));
+    $db->prepare('UPDATE usuarios SET pago_estado=?, plan=?, pago_monto=? WHERE id=?')->execute([$pe, $plan, $monto, $tid]);
+    out(['ok' => true]);
+  }
+
+  case 'admin_reset_pass': {
+    requireAdmin();
+    $tid = (int)($B['id'] ?? 0);
+    $pw = (string)($B['pass'] ?? '');
+    if (strlen($pw) < 6) out(['err' => 'La contraseña temporal debe tener al menos 6 caracteres.']);
+    $db->prepare('UPDATE usuarios SET clave_hash=? WHERE id=?')->execute([password_hash($pw, PASSWORD_DEFAULT), $tid]);
+    out(['ok' => true]);
+  }
+
+  case 'admin_moderate': {
+    $aid = requireAdmin();
+    $tid = (int)($B['id'] ?? 0);
+    $act = $B['action'] ?? '';
+    $motivo = mb_substr(trim((string)($B['motivo'] ?? '')), 0, 255);
+    $target = userRow($tid);
+    if (!$target) out(['err' => 'Usuario no encontrado.'], 404);
+    if (($target['rol'] ?? 'user') === 'admin' || $tid === $aid) out(['err' => 'No se puede suspender ni eliminar una cuenta administradora.'], 403);
+    if ($act === 'suspend') {
+      $db->prepare("UPDATE usuarios SET estado='suspendido', motivo_suspension=? WHERE id=?")->execute([$motivo ?: 'Uso indebido de la plataforma', $tid]);
+    } elseif ($act === 'activate') {
+      $db->prepare("UPDATE usuarios SET estado='activo', motivo_suspension=NULL WHERE id=?")->execute([$tid]);
+    } elseif ($act === 'delete') {
+      $db->prepare('DELETE FROM usuarios WHERE id=?')->execute([$tid]);
+    } else {
+      out(['err' => 'Acción no válida.']);
+    }
+    out(['ok' => true]);
+  }
+
+  case 'admin_landing_save': {
+    requireAdmin();
+    $cfg = [
+      'font' => mb_substr((string)($B['font'] ?? 'Moderna'), 0, 30),
+      'theme' => in_array($B['theme'] ?? 'normal', ['normal', 'navidad', 'valentin', 'promo'], true) ? $B['theme'] : 'normal',
+      'bannerText' => mb_substr(trim((string)($B['bannerText'] ?? '')), 0, 180),
+      'showBanner' => !empty($B['showBanner']),
+    ];
+    $db->prepare("INSERT INTO sitio_config (clave,valor) VALUES ('landing',?) ON DUPLICATE KEY UPDATE valor=VALUES(valor)")->execute([js($cfg)]);
+    out(['ok' => true, 'config' => $cfg]);
   }
 
   default: out(['err' => 'Acción no válida.'], 404);

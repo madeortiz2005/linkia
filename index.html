@@ -2,6 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Linkia – la plataforma todo en uno para emprendedores</title><link rel="stylesheet" href="css/styles.css"></head>
 <body>
+<div class="promo-bar" id="promoBar" style="display:none"></div>
 <header class="nav">
   <a class="logo" href="/">Linkia</a>
   <span class="spacer" style="flex:.3"></span>
@@ -108,5 +109,13 @@ function resize() {
 }
 resize(); window.addEventListener('resize', resize);
 (function anim() { requestAnimationFrame(anim); controls.update(); renderer.render(scene, camera); })();
+fetch('api/index.php?a=landing_config').then(r => r.json()).then(d => {
+  const cfg = d && d.config; if (!cfg) return;
+  if (cfg.theme && cfg.theme !== 'normal') document.body.classList.add('theme-' + cfg.theme);
+  const fonts = { Moderna: "'Segoe UI',Inter,Arial,sans-serif", Elegante: "Georgia,'Times New Roman',serif", Bootzy: "'Bootzy','Segoe UI',sans-serif", Stabilo: "'Stabilo','Segoe UI',sans-serif", Vilone: "'Vilone','Segoe UI',sans-serif" };
+  if (cfg.font && fonts[cfg.font]) document.body.style.fontFamily = fonts[cfg.font];
+  const bar = document.getElementById('promoBar');
+  if (bar && cfg.showBanner && cfg.bannerText) { bar.textContent = cfg.bannerText; bar.style.display = 'block'; }
+}).catch(() => {});
 </script>
 </body></html>
