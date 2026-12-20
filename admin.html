@@ -2,90 +2,118 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" href="img/isotipo.png"><title>Admin – Linkia</title><link rel="stylesheet" href="css/styles.css">
 <style>
-  .adm-grid{display:grid;grid-template-columns:1.85fr 1fr;gap:18px;margin-top:18px}
-  .adm-qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-  .adm-qa button{border:1px solid var(--border);background:var(--bg);border-radius:14px;padding:16px 10px;cursor:pointer;font:inherit;font-size:.82rem;font-weight:600;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
-  .adm-qa button:hover{border-color:var(--purple);background:var(--soft);color:var(--purple)}
-  .adm-qa span{font-size:1.3rem}
+  .adm-view{display:none}.adm-view.on{display:block}
   .adm-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700}
   .st-act{background:#dcfce7;color:#15803d}.st-pen{background:#fef3c7;color:#b45309}.st-sus{background:#fee2e2;color:#b91c1c}
   .pg-pag{background:#ede9fe;color:#6d28d9}.pg-pen{background:#fef3c7;color:#b45309}.pg-gra{background:#f1f5f9;color:#475569}
-  @media(max-width:1050px){.adm-grid{grid-template-columns:1fr}}
+  .adm-qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+  .adm-qa button{border:1px solid var(--border);background:var(--bg);border-radius:14px;padding:18px 12px;cursor:pointer;font:inherit;font-size:.86rem;font-weight:600;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:8px;transition:.15s}
+  .adm-qa button:hover{border-color:var(--purple);background:var(--soft);color:var(--purple)}
+  .adm-qa span{font-size:1.45rem}
 </style></head>
 <body>
 <aside class="side-nav" id="sidebar">
   <a class="logo" href="admin">Linkia</a>
-  <nav style="margin-top:10px">
-    <a href="#top" class="active" data-nav="top">🏠 Dashboard</a>
-    <a href="#secUsers" data-nav="secUsers">👥 Usuarios</a>
-    <a href="#secUsers" data-nav="pagos">💳 Pagos</a>
-    <a href="#secLand" data-nav="secLand">🎨 Config. de Landing</a>
-    <a href="#secMod" data-nav="secMod">🛡️ Moderación</a>
+  <nav style="margin-top:10px" id="admNav">
+    <a href="#" class="active" data-v="dash">🏠 Dashboard</a>
+    <a href="#" data-v="users">👥 Usuarios</a>
+    <a href="#" data-v="pay">💳 Pagos</a>
+    <a href="#" data-v="land">🎨 Config. de Landing</a>
+    <a href="#" data-v="mod">🛡️ Moderación</a>
     <a href="inicio">← Volver a mi panel</a>
   </nav>
   <div class="helpbox">✦<b>Linkia Admin</b>Conecta, comparte y vende en un solo link.</div>
   <div class="suser" style="margin-top:10px"><div class="av">A</div><span style="flex:1">Admin Linkia<small style="display:block;opacity:.75;font-size:.72rem">Administrador</small></span></div>
 </aside>
 
-<main class="content" id="top">
+<main class="content">
   <div class="topbar">
     <button id="burger" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-    <div class="search"><input id="qTop" placeholder="Buscar usuarios, pagos o enlaces..."></div>
+    <div class="search"><input id="qTop" placeholder="Buscar usuarios, pagos o correos..."></div>
     <span class="spacer"></span>
     <button class="btn ghost sm" onclick="L.logout()">Cerrar sesión</button>
   </div>
 
-  <div style="margin-bottom:16px">
-    <h1 style="margin:0;font-size:1.7rem">¡Bienvenida, Admin!</h1>
-    <span class="muted">Aquí tienes un resumen general del rendimiento de Linkia.</span>
-  </div>
-
-  <div class="grid g3" id="kpis"></div>
-
-  <div class="adm-grid">
-    <div class="card">
-      <div class="row"><h3 style="margin:0">📈 Actividad y crecimiento</h3><span class="spacer"></span><span class="muted" style="font-size:.82rem">Registros recientes</span></div>
+  <!-- VISTA 1: DASHBOARD -->
+  <section class="adm-view on" id="v-dash">
+    <div style="margin-bottom:16px">
+      <h1 style="margin:0;font-size:1.7rem">¡Bienvenida, Admin!</h1>
+      <span class="muted">Aquí tienes un resumen general del rendimiento de Linkia.</span>
+    </div>
+    <div class="grid g3" id="kpis"></div>
+    <div class="card" style="margin-top:18px">
+      <div class="row"><h3 style="margin:0">📈 Actividad y crecimiento</h3><span class="spacer"></span><span class="muted" style="font-size:.82rem">Registros de los últimos 14 días</span></div>
       <canvas id="admCh" style="width:100%;height:210px;display:block;margin-top:10px"></canvas>
     </div>
+    <div class="card" style="margin-top:18px">
+      <div class="row" style="margin-bottom:10px;gap:8px">
+        <h3 style="margin:0">👥 Usuarios recientes</h3><span class="spacer"></span>
+        <button class="btn ghost sm" onclick="goTab('users')">Ver todos →</button>
+      </div>
+      <div style="overflow:auto"><table><thead class="thead"><tr><th>Usuario</th><th>Correo</th><th>Estado</th><th>Pago</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="tbDash"></tbody></table></div>
+    </div>
+  </section>
 
-    <div class="card" id="secLand">
-      <h3 style="margin:0 0 12px">🎨 Personalización de la Landing</h3>
-      <label style="margin-top:4px">Tipografía actual</label>
+  <!-- VISTA 2: USUARIOS -->
+  <section class="adm-view" id="v-users">
+    <div class="page-h"><div><h1 style="margin:0">Usuarios registrados</h1><span class="muted">Gestiona cuentas, estados, contraseñas y pagos.</span></div></div>
+    <div class="card">
+      <div class="row" style="margin-bottom:12px;gap:8px">
+        <input id="q" placeholder="Buscar por nombre o correo..." style="width:220px">
+        <select id="fEst" style="width:auto"><option value="">Estado: Todos</option><option value="activo">Activos</option><option value="pendiente">Pendientes</option><option value="suspendido">Suspendidos</option></select>
+        <select id="fPag" style="width:auto"><option value="">Pago: Todos</option><option value="pagado">Pagado</option><option value="pendiente">Pendiente</option><option value="gratis">Gratis</option></select>
+      </div>
+      <div style="overflow:auto"><table><thead class="thead"><tr><th>Usuario</th><th>Correo</th><th>Estado</th><th>Plan / Pago</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="tbUsers"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- VISTA 3: PAGOS -->
+  <section class="adm-view" id="v-pay">
+    <div class="page-h"><div><h1 style="margin:0">Pagos e Ingresos</h1><span class="muted">Confirma pagos pendientes y administra planes de usuarios.</span></div></div>
+    <div class="grid g3" id="kpisPay" style="margin-bottom:18px"></div>
+    <div class="card">
+      <div class="row" style="margin-bottom:12px;gap:8px">
+        <h3 style="margin:0">Listado de pagos</h3><span class="spacer"></span>
+        <select id="fPayOnly" style="width:auto"><option value="">Todos</option><option value="pendiente">Solo pendientes</option><option value="pagado">Solo pagados</option><option value="gratis">Gratis</option></select>
+      </div>
+      <div style="overflow:auto"><table><thead class="thead"><tr><th>Usuario</th><th>Correo</th><th>Plan</th><th>Estado de pago</th><th>Monto</th><th>Acción</th></tr></thead><tbody id="tbPay"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- VISTA 4: CONFIGURACION DE LANDING -->
+  <section class="adm-view" id="v-land">
+    <div class="page-h"><div><h1 style="margin:0">Personalización de la Landing</h1><span class="muted">Cambia la apariencia de la portada pública antes del registro.</span></div><span class="spacer"></span><a class="btn ghost sm" href="/" target="_blank">Ver portada ↗</a></div>
+    <div class="card" style="max-width:680px">
+      <label style="margin-top:0">Tipografía de portada</label>
       <select id="lFont"><option>Moderna</option><option>Elegante</option><option>Bootzy</option><option>Stabilo</option><option>Vilone</option></select>
       <label>Tema de temporada</label>
       <select id="lTheme"><option value="normal">Normal (Linkia)</option><option value="navidad">Modo navideño 🎄</option><option value="valentin">San Valentín 💖</option><option value="promo">Cyber / Promo ⚡</option></select>
-      <label>Banner promocional</label>
-      <input id="lTxt" placeholder="¡Celebra tus ideas con Linkia!">
-      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="lShow"> Mostrar banner en portada</label>
-      <div class="row" style="margin-top:14px;gap:8px">
-        <button class="btn sm" id="lSave" style="flex:1">Guardar cambios</button>
-        <button class="btn ghost sm" id="lReset">Restablecer</button>
+      <label>Banner promocional superior</label>
+      <input id="lTxt" placeholder="Ej. ¡Celebra tus ideas con Linkia!">
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="lShow"> Mostrar banner promocional en la portada</label>
+      <div class="row" style="margin-top:18px;gap:10px">
+        <button class="btn" id="lSave">Guardar y publicar portada</button>
+        <button class="btn ghost" id="lReset">Restablecer predeterminados</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="adm-grid" id="secUsers">
+  <!-- VISTA 5: MODERACION Y SOPORTE -->
+  <section class="adm-view" id="v-mod">
+    <div class="page-h"><div><h1 style="margin:0">Moderación y Soporte de Claves</h1><span class="muted">Resetea contraseñas manualmente, suspende o elimina cuentas indebidas.</span></div></div>
     <div class="card">
-      <div class="row" style="margin-bottom:10px;gap:8px">
-        <h3 style="margin:0">👥 Usuarios recientes</h3><span class="spacer"></span>
-        <input id="q" placeholder="Buscar usuario..." style="width:170px;padding:6px 10px;font-size:.82rem">
-        <select id="fEst" style="width:auto;padding:6px 10px;font-size:.82rem"><option value="">Todos los estados</option><option value="activo">Activos</option><option value="pendiente">Pendientes</option><option value="suspendido">Suspendidos</option></select>
-        <select id="fPag" style="width:auto;padding:6px 10px;font-size:.82rem"><option value="">Todos los pagos</option><option value="pagado">Pagado</option><option value="pendiente">Pendiente</option><option value="gratis">Gratis</option></select>
-      </div>
-      <div style="overflow:auto"><table><thead class="thead"><tr><th>Usuario</th><th>Correo</th><th>Estado</th><th>Pago</th><th>Registro</th><th>Acciones</th></tr></thead><tbody id="tb"></tbody></table></div>
-    </div>
-
-    <div class="card" id="secMod">
-      <h3 style="margin:0">🛡️ Acciones rápidas</h3>
-      <p class="muted" style="font-size:.8rem;margin:4px 0 8px">Selecciona un usuario de la tabla o usa los accesos directos:</p>
+      <h3 style="margin:0">Acciones directas sobre un usuario</h3>
       <div class="adm-qa">
         <button type="button" onclick="pickUser('pw')"><span>🔑</span>Resetear contraseña</button>
-        <button type="button" onclick="pickUser('sus')"><span>🚫</span>Suspender cuenta</button>
+        <button type="button" onclick="pickUser('sus')"><span>🚫</span>Suspender / Activar</button>
         <button type="button" onclick="pickUser('del')"><span>🗑</span>Eliminar cuenta</button>
-        <button type="button" onclick="document.getElementById('secLand').scrollIntoView({behavior:'smooth'})"><span>⚙️</span>Configurar landing</button>
       </div>
     </div>
-  </div>
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin:0 0 10px">Cuentas suspendidas</h3>
+      <div style="overflow:auto"><table><thead class="thead"><tr><th>Usuario</th><th>Correo</th><th>Motivo</th><th>Acción</th></tr></thead><tbody id="tbSus"></tbody></table></div>
+    </div>
+  </section>
 
   <div class="modal" id="m"><div class="box"><h2 id="mt"></h2><div id="mb"></div><div class="err" id="me"></div><div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn ghost" onclick="document.getElementById('m').classList.remove('open')">Cancelar</button><button class="btn" id="mok">Confirmar</button></div></div></div>
 </main>
@@ -95,23 +123,33 @@
 const u = L.require(); L.applyTheme();
 const $ = id => document.getElementById(id);
 if (u.rol !== 'admin' && u.email !== 'madeortiz2005@gmail.com') { location.href = 'inicio'; throw new Error('forbidden'); }
-let users = [], onOk = null;
+let users = [], onOk = null, lastDays14 = [];
+
+function goTab(v) {
+  document.querySelectorAll('#admNav a[data-v]').forEach(a => a.classList.toggle('active', a.dataset.v === v));
+  document.querySelectorAll('.adm-view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  $('sidebar').classList.remove('open');
+  if (v === 'dash') drawChart(lastDays14);
+}
+$('admNav').onclick = e => { const a = e.target.closest('a[data-v]'); if (!a) return; e.preventDefault(); goTab(a.dataset.v); };
 
 async function load() {
   const r = await L.call('admin_stats');
   if (r.err) return L.toast(r.err);
   const k = r.kpis; users = r.users || [];
-  const days14 = Array.from({ length: 14 }, (_, i) => { const d = new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10); return users.filter(x => String(x.creado_en).startsWith(d)).length; });
-  $('kpis').innerHTML =
-    L.kpi('👥', 'Usuarios registrados', +k.total, days14, +k.new7 || 0, '#7E55D9') +
+  lastDays14 = Array.from({ length: 14 }, (_, i) => { const d = new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10); return users.filter(x => String(x.creado_en).startsWith(d)).length; });
+  const kHtml =
+    L.kpi('👥', 'Usuarios registrados', +k.total, lastDays14, +k.new7 || 0, '#7E55D9') +
     `<div class="card kpi"><span class="ic">$</span><div><div class="n">$${Number(k.revenue).toFixed(2)}</div><div class="l">Ingresos generados</div><div class="up">Confirmados</div></div>${L.spark([2,4,3,6,5,8,9], '#7E55D9')}</div>` +
     `<div class="card kpi"><span class="ic rose">⏳</span><div><div class="n">$${Number(k.pend_amt).toFixed(2)}</div><div class="l">Pagos pendientes (${k.pend_cnt || 0})</div><div class="up" style="color:#b45309">Por confirmar</div></div>${L.spark([1,2,1,3,2,1,2], '#e0a030')}</div>`;
+  $('kpis').innerHTML = kHtml; $('kpisPay').innerHTML = kHtml;
   if (r.landing) { $('lFont').value = r.landing.font || 'Moderna'; $('lTheme').value = r.landing.theme || 'normal'; $('lTxt').value = r.landing.bannerText || ''; $('lShow').checked = !!r.landing.showBanner; }
-  drawChart(days14); render();
+  drawChart(lastDays14); render();
 }
 
 function drawChart(vals) {
-  const cv = $('admCh'), W = cv.width = cv.clientWidth * 2, H = cv.height = 420, x = cv.getContext('2d'), mx = Math.max(4, ...vals) * 1.2, PL = 50;
+  const cv = $('admCh'); if (!cv || !cv.clientWidth) return;
+  const W = cv.width = cv.clientWidth * 2, H = cv.height = 420, x = cv.getContext('2d'), mx = Math.max(4, ...vals) * 1.2, PL = 50;
   x.font = '20px Segoe UI,sans-serif';
   for (let i = 0; i <= 3; i++) { const y = 20 + (H - 60) * i / 3; x.strokeStyle = '#ece8f8'; x.beginPath(); x.moveTo(PL, y); x.lineTo(W, y); x.stroke(); x.fillStyle = '#6b6f87'; x.fillText(Math.round(mx * (1 - i / 3)), 6, y + 6); }
   const pts = vals.map((v, i) => [PL + (W - PL - 20) * i / Math.max(1, vals.length - 1), 20 + (H - 60) * (1 - v / mx)]);
@@ -123,32 +161,36 @@ function drawChart(vals) {
   pts.forEach(p => { x.fillStyle = '#7E55D9'; x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fill(); });
 }
 
+function rowHtml(x) {
+  const isAdm = x.rol === 'admin' || x.email === 'madeortiz2005@gmail.com';
+  const ini = L.esc(((x.nombres || '?')[0] + (x.apellidos || '')[0]).toUpperCase());
+  const stC = x.estado === 'activo' ? 'st-act' : x.estado === 'suspendido' ? 'st-sus' : 'st-pen';
+  const pgC = x.pago_estado === 'pagado' ? 'pg-pag' : x.pago_estado === 'pendiente' ? 'pg-pen' : 'pg-gra';
+  return `<tr>
+    <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="av" style="width:32px;height:32px;font-size:.75rem">${ini}</div><div><b>${L.esc(x.nombres + ' ' + x.apellidos)}</b>${isAdm ? ' <span class="badge">Admin</span>' : ''}</div></div></td>
+    <td><small>${L.esc(x.email)}</small></td>
+    <td><span class="adm-pill ${stC}">${x.estado}</span></td>
+    <td><span class="adm-pill ${pgC}">${x.pago_estado}</span> ($${Number(x.pago_monto).toFixed(2)})</td>
+    <td><small class="muted">${String(x.creado_en).slice(0, 10)}</small></td>
+    <td><div class="row" style="gap:2px;flex-wrap:nowrap">
+      <button class="ib" data-pay="${x.id}" title="Confirmar pago">💳</button>
+      <button class="ib" data-pw="${x.id}" title="Resetear clave">🔑</button>
+      ${isAdm ? '' : `<button class="ib" data-sus="${x.id}" title="${x.estado === 'suspendido' ? 'Activar' : 'Suspender'}">${x.estado === 'suspendido' ? '✓' : '🚫'}</button><button class="ib" data-del="${x.id}" title="Eliminar">🗑</button>`}
+    </div></td>
+  </tr>`;
+}
+
 function render() {
-  const q = ($('q').value || $('qTop').value).trim().toLowerCase(), fe = $('fEst').value, fp = $('fPag').value;
-  const list = users.filter(x => (!q || (x.nombres + ' ' + x.apellidos + ' ' + x.email).toLowerCase().includes(q)) && (!fe || x.estado === fe) && (!fp || x.pago_estado === fp));
-  $('tb').innerHTML = list.map(x => {
-    const isAdm = x.rol === 'admin' || x.email === 'madeortiz2005@gmail.com';
-    const ini = L.esc(((x.nombres || '?')[0] + (x.apellidos || '')[0]).toUpperCase());
-    const stC = x.estado === 'activo' ? 'st-act' : x.estado === 'suspendido' ? 'st-sus' : 'st-pen';
-    const pgC = x.pago_estado === 'pagado' ? 'pg-pag' : x.pago_estado === 'pendiente' ? 'pg-pen' : 'pg-gra';
-    return `<tr>
-      <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="av" style="width:32px;height:32px;font-size:.75rem">${ini}</div><div><b>${L.esc(x.nombres + ' ' + x.apellidos)}</b>${isAdm ? ' <span class="badge">Admin</span>' : ''}</div></div></td>
-      <td><small>${L.esc(x.email)}</small></td>
-      <td><span class="adm-pill ${stC}">${x.estado}</span></td>
-      <td><span class="adm-pill ${pgC}">${x.pago_estado}</span></td>
-      <td><small class="muted">${String(x.creado_en).slice(0, 10)}</small></td>
-      <td><div class="row" style="gap:2px;flex-wrap:nowrap">
-        <button class="ib" data-pay="${x.id}" title="Confirmar pago">💳</button>
-        <button class="ib" data-pw="${x.id}" title="Resetear clave">🔑</button>
-        ${isAdm ? '' : `<button class="ib" data-sus="${x.id}" title="${x.estado === 'suspendido' ? 'Activar' : 'Suspender'}">${x.estado === 'suspendido' ? '✓' : '🚫'}</button><button class="ib" data-del="${x.id}" title="Eliminar">🗑</button>`}
-      </div></td>
-    </tr>`;
-  }).join('') || '<tr><td colspan="6">Sin resultados.</td></tr>';
+  const q = ($('q').value || $('qTop').value).trim().toLowerCase(), fe = $('fEst').value, fp = $('fPag').value, fpo = $('fPayOnly').value;
+  $('tbDash').innerHTML = users.filter(x => !q || (x.nombres + ' ' + x.apellidos + ' ' + x.email).toLowerCase().includes(q)).slice(0, 10).map(rowHtml).join('') || '<tr><td colspan="6">Sin usuarios.</td></tr>';
+  $('tbUsers').innerHTML = users.filter(x => (!q || (x.nombres + ' ' + x.apellidos + ' ' + x.email).toLowerCase().includes(q)) && (!fe || x.estado === fe) && (!fp || x.pago_estado === fp)).map(rowHtml).join('') || '<tr><td colspan="6">Sin resultados.</td></tr>';
+  $('tbPay').innerHTML = users.filter(x => !fpo || x.pago_estado === fpo).map(x => `<tr><td><b>${L.esc(x.nombres + ' ' + x.apellidos)}</b></td><td><small>${L.esc(x.email)}</small></td><td>${L.esc(x.plan)}</td><td><span class="adm-pill ${x.pago_estado === 'pagado' ? 'pg-pag' : x.pago_estado === 'pendiente' ? 'pg-pen' : 'pg-gra'}">${x.pago_estado}</span></td><td>$${Number(x.pago_monto).toFixed(2)}</td><td><button class="btn ghost sm" data-pay="${x.id}">Editar / Confirmar</button></td></tr>`).join('') || '<tr><td colspan="6">Sin registros.</td></tr>';
+  $('tbSus').innerHTML = users.filter(x => x.estado === 'suspendido').map(x => `<tr><td><b>${L.esc(x.nombres + ' ' + x.apellidos)}</b></td><td>${L.esc(x.email)}</td><td><small>${L.esc(x.motivo_suspension || '—')}</small></td><td><button class="btn ghost sm" data-sus="${x.id}">Reactivar</button> <button class="btn ghost sm" style="color:#d64550;border-color:#d64550" data-del="${x.id}">Eliminar</button></td></tr>`).join('') || '<tr><td colspan="4">No hay cuentas suspendidas.</td></tr>';
 }
 
 function modal(title, html, fn) { $('mt').textContent = title; $('mb').innerHTML = html; $('me').textContent = ''; onOk = fn; $('m').classList.add('open'); }
 $('mok').onclick = async () => { if (onOk) await onOk(); };
-['q', 'qTop', 'fEst', 'fPag'].forEach(id => $(id).oninput = render);
+['q', 'qTop', 'fEst', 'fPag', 'fPayOnly'].forEach(id => $(id).oninput = render);
 
 function actOn(x, kind) {
   if (kind === 'pay') {
@@ -177,12 +219,12 @@ window.pickUser = kind => {
   const opts = users.filter(x => kind === 'pw' || (x.rol !== 'admin' && x.email !== 'madeortiz2005@gmail.com')).map(x => `<option value="${x.id}">${L.esc(x.nombres + ' ' + x.apellidos)} (${L.esc(x.email)})</option>`).join('');
   modal('Seleccionar usuario', `<label>Usuario</label><select id="mSel">${opts}</select>`, () => { const u2 = users.find(x => x.id == $('mSel').value); if (u2) actOn(u2, kind); });
 };
-$('tb').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const k = b.dataset.pay ? 'pay' : b.dataset.pw ? 'pw' : b.dataset.sus ? 'sus' : b.dataset.del ? 'del' : '';
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pay],[data-pw],[data-sus],[data-del]'); if (!b) return;
+  const k = b.dataset.pay ? 'pay' : b.dataset.pw ? 'pw' : b.dataset.sus ? 'sus' : 'del';
   const x = users.find(u => u.id == (b.dataset.pay || b.dataset.pw || b.dataset.sus || b.dataset.del));
-  if (x && k) actOn(x, k);
-};
+  if (x) actOn(x, k);
+});
 $('lSave').onclick = async () => { const r = await L.call('admin_landing_save', { font: $('lFont').value, theme: $('lTheme').value, bannerText: $('lTxt').value, showBanner: $('lShow').checked }); if (r.err) return L.toast(r.err); L.toast('Portada actualizada ✔'); };
 $('lReset').onclick = async () => { const r = await L.call('admin_landing_save', { font: 'Moderna', theme: 'normal', bannerText: '', showBanner: false }); if (r.err) return L.toast(r.err); L.toast('Portada restablecida ✔'); load(); };
 load();
