@@ -15,11 +15,11 @@
 <aside class="side-nav" id="sidebar">
   <a class="logo" href="admin">Linkia</a>
   <nav style="margin-top:10px" id="admNav">
-    <a href="#" class="active" data-v="dash">🏠 Dashboard</a>
-    <a href="#" data-v="users">👥 Usuarios</a>
-    <a href="#" data-v="pay">💳 Pagos</a>
-    <a href="#" data-v="land">🎨 Config. de Landing</a>
-    <a href="#" data-v="mod">🛡️ Moderación</a>
+    <a href="#" class="active" data-v="dash"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Dashboard</a>
+    <a href="#" data-v="users"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Usuarios</a>
+    <a href="#" data-v="pay"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Pagos</a>
+    <a href="#" data-v="land"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>Config. de Landing</a>
+    <a href="#" data-v="mod"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Moderación</a>
     <a href="inicio">← Volver a mi panel</a>
   </nav>
   <div class="helpbox">✦<b>Linkia Admin</b>Conecta, comparte y vende en un solo link.</div>
@@ -83,11 +83,11 @@
   <!-- VISTA 4: CONFIGURACION DE LANDING -->
   <section class="adm-view" id="v-land">
     <div class="page-h"><div><h1 style="margin:0">Personalización de la Landing</h1><span class="muted">Cambia la apariencia de la portada pública antes del registro.</span></div><span class="spacer"></span><a class="btn ghost sm" href="/" target="_blank">Ver portada ↗</a></div>
-    <div class="card" style="max-width:680px">
-      <label style="margin-top:0">Tipografía de portada</label>
-      <select id="lFont"><option>Moderna</option><option>Elegante</option><option>Bootzy</option><option>Stabilo</option><option>Vilone</option></select>
-      <label>Tema de temporada</label>
-      <select id="lTheme"><option value="normal">Normal (Linkia)</option><option value="navidad">Modo navideño 🎄</option><option value="valentin">San Valentín 💖</option><option value="promo">Cyber / Promo ⚡</option></select>
+    <div class="card">
+      <div class="grid g2" style="gap:16px">
+        <div><label style="margin-top:0">Tipografía de portada</label><select id="lFont"><option>Moderna</option><option>Elegante</option><option>Bootzy</option><option>Stabilo</option><option>Vilone</option></select></div>
+        <div><label style="margin-top:0">Tema de temporada</label><select id="lTheme"><option value="normal">Normal (Linkia)</option><option value="navidad">Modo navideño</option><option value="valentin">San Valentín</option><option value="promo">Cyber / Promo</option></select></div>
+      </div>
       <label>Banner promocional superior</label>
       <input id="lTxt" placeholder="Ej. ¡Celebra tus ideas con Linkia!">
       <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="lShow"> Mostrar banner promocional en la portada</label>
