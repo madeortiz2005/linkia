@@ -355,6 +355,20 @@ body.theme-valentin .btn:not(.ghost){background:#db2777;border-color:#db2777}
 body.theme-promo .nav,body.theme-promo footer.ft{background:#0f172a}
 body.theme-promo .promo-bar{background:linear-gradient(90deg,#f59e0b,#ef4444)}
 body.theme-promo .btn:not(.ghost){background:#ea580c;border-color:#ea580c}
+@media(max-width:760px){
+  .nav{padding:12px 16px;gap:10px;justify-content:space-between}
+  .nav .logo{width:124px;height:38px}
+  .nav>a:not(.logo):not(.btn),.nav .drop,.nav .btn.rose{display:none}
+  .nav .spacer{display:none}
+  .nav .btn{padding:7px 14px;font-size:.82rem}
+  .hero{padding:34px 18px;gap:24px;text-align:center}
+  .hero p{margin-left:auto;margin-right:auto}
+  #hero3d{height:360px!important;max-width:320px!important}
+  .mockwrap .float{display:none}
+  .hcards,.grid.g3,.grid.g4,.ob{grid-template-columns:1fr!important}
+  .page-h{flex-wrap:wrap;gap:10px}
+  .phone{width:100%;max-width:330px;height:580px}
+}
 @keyframes pfIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes pfShine{0%{left:-75%}60%,100%{left:130%}}
 .pubpage .pf .bk{animation:pfIn .42s ease both}
