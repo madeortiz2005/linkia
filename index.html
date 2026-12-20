@@ -8,8 +8,17 @@
   <span class="spacer" style="flex:.3"></span>
   <a href="#quienes">Quiénes somos</a><a href="#caracteristicas">Características</a><a href="#planes">Planes</a><a href="#recursos">Recursos ▾</a>
   <span class="spacer"></span>
-  <a class="btn out" href="login">Iniciar sesión</a><a class="btn" href="registro">Registrarse</a>
+  <a class="btn out" href="login">Iniciar sesión</a>
   <a class="btn rose" href="registro">Comienza gratis →</a>
+  <button type="button" class="nav-burg" id="navBurg" aria-label="Menú">☰</button>
+  <div class="nav-mob" id="navMob">
+    <a href="#quienes">Quiénes somos</a>
+    <a href="#caracteristicas">Características</a>
+    <a href="#planes">Planes</a>
+    <a href="#recursos">Recursos</a>
+    <a href="login">Iniciar sesión</a>
+    <a href="registro" class="btn rose" style="text-align:center;margin-top:4px">Comienza gratis →</a>
+  </div>
 </header>
 
 <section class="hero">
@@ -117,5 +126,7 @@ fetch('api/index.php?a=landing_config').then(r => r.json()).then(d => {
   const bar = document.getElementById('promoBar');
   if (bar && cfg.showBanner && cfg.bannerText) { bar.textContent = cfg.bannerText; bar.style.display = 'block'; }
 }).catch(() => {});
+const nb = document.getElementById('navBurg'), nm = document.getElementById('navMob');
+if (nb && nm) { nb.onclick = () => nm.classList.toggle('open'); nm.querySelectorAll('a').forEach(a => a.onclick = () => nm.classList.remove('open')); }
 </script>
 </body></html>
