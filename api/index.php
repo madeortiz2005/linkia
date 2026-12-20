@@ -85,10 +85,18 @@ function userOut($r) {
   ];
 }
 function requireAdmin() {
+  global $db;
   $id = uid();
   $r = userRow($id);
   if (!$r || (($r['rol'] ?? 'user') !== 'admin' && strtolower($r['email']) !== 'madeortiz2005@gmail.com')) {
     out(['err' => 'Acceso denegado: se requiere rol de administrador.'], 403);
+  }
+  if (!array_key_exists('pago_estado', $r)) {
+    try {
+      $db->exec("ALTER TABLE usuarios MODIFY COLUMN estado ENUM('pendiente','activo','suspendido') NOT NULL DEFAULT 'pendiente', ADD COLUMN rol ENUM('user','admin') NOT NULL DEFAULT 'user' AFTER estado, ADD COLUMN plan VARCHAR(30) NOT NULL DEFAULT 'gratis' AFTER rol, ADD COLUMN pago_estado ENUM('gratis','pendiente','pagado') NOT NULL DEFAULT 'gratis' AFTER plan, ADD COLUMN pago_monto DECIMAL(10,2) NOT NULL DEFAULT 0.00 AFTER pago_estado, ADD COLUMN motivo_suspension VARCHAR(255) NULL AFTER pago_monto");
+      $db->exec("UPDATE usuarios SET rol='admin', estado='activo' WHERE email='madeortiz2005@gmail.com'");
+      $db->exec("CREATE TABLE IF NOT EXISTS sitio_config (clave VARCHAR(50) PRIMARY KEY, valor LONGTEXT NOT NULL, actualizado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    } catch (Throwable $e) {}
   }
   return $id;
 }
